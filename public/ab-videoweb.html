@@ -12,21 +12,21 @@
   <!-- Google Fonts: Montserrat & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet" />
 
   <style>
     :root {
       --bg-outer: #111820;
-      --bg-stage: #1D2834;
-      --bronze-solid: #A46623;
+      --bg-slate: #1D2834;
+      --bg-deep: #151E27;
+      --bronze-primary: #A46623;
       --bronze-accent: #B57834;
-      --bronze-highlight: #D69B66;
-      --text-heading: #FFFFFF;
-      --text-body: #CBD5E1;
+      --copper-highlight: #D69B66;
+      --text-white: #FFFFFF;
+      --text-silver: #CBD5E1;
       --text-muted: #94A3B8;
-      --surface-arch: rgba(255, 255, 255, 0.025);
-      --hairline-subtle: rgba(226, 220, 211, 0.12);
-      --grid-line: rgba(255, 255, 255, 0.03);
+      --hairline: rgba(226, 220, 211, 0.12);
+      --hairline-bronze: rgba(181, 120, 52, 0.35);
     }
 
     * {
@@ -35,56 +35,90 @@
       padding: 0;
     }
 
-    body {
+    html, body {
+      width: 100%;
+      min-height: 100%;
       background-color: var(--bg-outer);
-      color: var(--text-heading);
+      color: var(--text-white);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 1rem;
-      overflow-x: hidden;
       background-image:
-        radial-gradient(circle at 50% 35%, rgba(164, 102, 35, 0.09) 0%, transparent 60%),
-        radial-gradient(circle at 15% 85%, rgba(29, 40, 52, 0.85) 0%, transparent 55%);
+        radial-gradient(circle at 50% 30%, rgba(164, 102, 35, 0.1) 0%, transparent 60%),
+        radial-gradient(circle at 15% 85%, rgba(29, 40, 52, 0.9) 0%, transparent 55%);
     }
 
-    /* Contenedor principal responsivo */
-    .showcase-shell {
+    /* Contenedor maestro en modo independiente */
+    .showcase-wrapper {
       width: 100%;
-      max-width: 1360px;
+      max-width: 1440px;
       display: flex;
       flex-direction: column;
       gap: 0.9rem;
-      transition: all 0.35s ease;
     }
 
-    /* Lienzo panorámico 16:9 con Container Queries para escalado tipográfico exacto */
-    .stage-16-9 {
+    /* Escenario principal */
+    .stage-canvas {
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
-      background-color: var(--bg-stage);
-      border-radius: 10px;
+      min-height: 620px;
+      background-color: var(--bg-slate);
+      border-radius: 12px;
       overflow: hidden;
-      container-type: inline-size;
       box-shadow:
-        0 32px 85px -18px rgba(0, 0, 0, 0.78),
-        0 0 0 1px rgba(181, 120, 52, 0.28),
-        inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
-      user-select: none;
+        0 32px 90px -18px rgba(0, 0, 0, 0.8),
+        0 0 0 1px rgba(181, 120, 52, 0.25);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
 
     /* =========================================================
-       MODO GRABACIÓN Y MODO EMBED (?embed=1 / ?clean=1)
+       MODO INCRUSTADO FULL-BLEED (?embed=1) — SIN BORDES NI MARCOS
     ========================================================= */
-    body.recording-mode,
     body.embed-mode {
       padding: 0 !important;
       margin: 0 !important;
-      background-color: var(--bg-stage) !important;
+      background-color: var(--bg-slate) !important;
+      background-image: none !important;
+      min-height: 100vh;
+    }
+
+    body.embed-mode .showcase-wrapper {
+      max-width: none !important;
+      width: 100% !important;
+      min-height: 100vh;
+      gap: 0 !important;
+    }
+
+    body.embed-mode .stage-canvas {
+      aspect-ratio: auto !important;
+      width: 100% !important;
+      min-height: 100vh !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+    }
+
+    body.embed-mode .standalone-header,
+    body.embed-mode .standalone-controls {
+      display: none !important;
+    }
+
+    /* =========================================================
+       MODO GRABACIÓN 16:9 LIMPIO
+    ========================================================= */
+    body.recording-mode {
+      padding: 0 !important;
+      margin: 0 !important;
+      background-color: var(--bg-slate) !important;
       background-image: none !important;
       overflow: hidden !important;
       width: 100vw !important;
@@ -96,8 +130,7 @@
       cursor: none !important;
     }
 
-    body.recording-mode .showcase-shell,
-    body.embed-mode .showcase-shell {
+    body.recording-mode .showcase-wrapper {
       max-width: none !important;
       width: 100vw !important;
       height: 100vh !important;
@@ -106,317 +139,510 @@
       gap: 0 !important;
     }
 
-    body.recording-mode .stage-16-9,
-    body.embed-mode .stage-16-9 {
+    body.recording-mode .stage-canvas {
       width: min(100vw, calc(100vh * 16 / 9)) !important;
       height: min(100vh, calc(100vw * 9 / 16)) !important;
+      min-height: 0 !important;
       border-radius: 0 !important;
       box-shadow: none !important;
     }
 
-    body.recording-mode .control-bar,
-    body.embed-mode .control-bar {
+    body.recording-mode .standalone-controls,
+    body.recording-mode .embed-chapter-bar {
       display: none !important;
     }
 
-    /* Fondo arquitectónico: cuadrícula 3% blanco + iluminación radial ambiental */
-    .arch-grid-overlay {
+    /* =========================================================
+       CAPA AMBIENTAL ARQUITECTÓNICA CONTINUA (60 FPS)
+    ========================================================= */
+    .ambient-layer {
       position: absolute;
       inset: 0;
-      background-image:
-        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-      background-size: 4cqw 4cqw;
-      mask-image: radial-gradient(ellipse 92% 88% at 50% 50%, #000 55%, transparent 100%);
-      -webkit-mask-image: radial-gradient(ellipse 92% 88% at 50% 50%, #000 55%, transparent 100%);
       pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
     }
 
-    .ambient-lighting {
+    .ambient-glow-orb {
       position: absolute;
-      inset: 0;
-      background:
-        radial-gradient(circle at 76% 42%, rgba(181, 120, 52, 0.11) 0%, transparent 50%),
-        radial-gradient(circle at 18% 22%, rgba(17, 24, 32, 0.55) 0%, transparent 55%),
-        radial-gradient(circle at 50% 100%, rgba(164, 102, 35, 0.07) 0%, transparent 45%);
-      pointer-events: none;
+      width: 58vw;
+      height: 58vw;
+      max-width: 820px;
+      max-height: 820px;
+      top: -12%;
+      right: -8%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(181, 120, 52, 0.14) 0%, rgba(164, 102, 35, 0.04) 45%, transparent 72%);
+      animation: ambientDrift 18s ease-in-out infinite alternate;
     }
 
-    /* Barra superior sutil de progreso */
-    .top-progress-track {
+    .ambient-glow-secondary {
       position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 2.5px;
-      background: rgba(255, 255, 255, 0.05);
-      z-index: 30;
+      width: 48vw;
+      height: 48vw;
+      max-width: 680px;
+      max-height: 680px;
+      bottom: -18%;
+      left: -10%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(214, 155, 102, 0.08) 0%, transparent 68%);
+      animation: ambientDriftReverse 22s ease-in-out infinite alternate;
     }
 
-    .top-progress-fill {
-      height: 100%;
-      width: 0%;
-      background-color: var(--bronze-accent);
-      box-shadow: 0 0 8px rgba(214, 155, 102, 0.55);
+    @keyframes ambientDrift {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(-4%, 6%, 0) scale(1.08); }
     }
 
-    /* Encabezado persistente de marca dentro del lienzo 16:9 */
-    .stage-header {
+    @keyframes ambientDriftReverse {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(5%, -5%, 0) scale(1.06); }
+    }
+
+    /* Pulsos de luz recorriendo líneas arquitectónicas de fondo */
+    .ambient-beam-h {
       position: absolute;
-      top: 2.7cqw;
-      left: 4.5cqw;
-      right: 4.5cqw;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      z-index: 25;
-      pointer-events: none;
+      height: 1px;
+      width: 220px;
+      background: linear-gradient(90deg, transparent, rgba(214, 155, 102, 0.55), transparent);
+      animation: beamHorizontal 9s linear infinite;
     }
 
-    .scene-index-indicator {
-      font-family: 'Montserrat', sans-serif;
-      font-size: 0.85cqw;
-      font-weight: 500;
-      letter-spacing: 0.22em;
-      color: var(--text-muted);
+    .ambient-beam-v {
+      position: absolute;
+      width: 1px;
+      height: 180px;
+      background: linear-gradient(180deg, transparent, rgba(181, 120, 52, 0.45), transparent);
+      animation: beamVertical 11s linear infinite;
+    }
+
+    @keyframes beamHorizontal {
+      0% { transform: translateX(-260px); opacity: 0; }
+      15% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { transform: translateX(110vw); opacity: 0; }
+    }
+
+    @keyframes beamVertical {
+      0% { transform: translateY(-220px); opacity: 0; }
+      15% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { transform: translateY(110vh); opacity: 0; }
     }
 
     /* =========================================================
-       SISTEMA DE ESCENAS Y ANIMACIONES DE ENTRADA
+       TIPOGRAFÍA FLUIDA (CLAMP) — IMPONENTE Y LEGIBLE
     ========================================================= */
+    .eyebrow-editorial {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      font-size: clamp(0.75rem, 0.9vw, 0.88rem);
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--bronze-accent);
+      display: inline-block;
+    }
+
+    .headline-hero {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.85rem, 3.1vw, 3.15rem);
+      line-height: 1.13;
+      letter-spacing: -0.025em;
+      color: var(--text-white);
+    }
+
+    .headline-section {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.75rem, 2.8vw, 2.85rem);
+      line-height: 1.14;
+      letter-spacing: -0.02em;
+      color: var(--text-white);
+    }
+
+    .lead-copy {
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+      font-size: clamp(1rem, 1.18vw, 1.2rem);
+      line-height: 1.6;
+      color: var(--text-silver);
+    }
+
+    /* =========================================================
+       SISTEMA DE ESCENAS Y TRANSICIONES CINEMATOGRÁFICAS
+    ========================================================= */
+    .scenes-viewport {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      max-width: 1380px;
+      margin: 0 auto;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+    }
+
     .scene {
       position: absolute;
       inset: 0;
-      padding: 6.8cqw 4.5cqw 3.4cqw 4.5cqw;
+      padding: clamp(1.75rem, 3.2vw, 3.25rem) clamp(1.25rem, 3vw, 2.75rem);
       display: flex;
       align-items: center;
       opacity: 0;
       visibility: hidden;
-      transform: translateY(0.75cqw);
+      transform: translateY(14px);
       transition:
         opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
         transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
         visibility 0.65s;
-      z-index: 10;
+      pointer-events: none;
     }
 
     .scene.active {
+      position: relative;
       opacity: 1;
       visibility: visible;
       transform: translateY(0);
-      z-index: 15;
+      pointer-events: auto;
     }
 
-    .scene .anim-up {
+    .scene .reveal-item {
       opacity: 0;
-      transform: translateY(1cqw);
+      transform: translateY(16px);
       transition:
-        opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
-        transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    .scene.active .anim-up {
+    .scene.active .reveal-item {
       opacity: 1;
       transform: translateY(0);
     }
 
-    .scene.active .d-1 { transition-delay: 0.08s; }
-    .scene.active .d-2 { transition-delay: 0.16s; }
-    .scene.active .d-3 { transition-delay: 0.24s; }
-    .scene.active .d-4 { transition-delay: 0.32s; }
-    .scene.active .d-5 { transition-delay: 0.40s; }
-    .scene.active .d-6 { transition-delay: 0.48s; }
+    .scene.active .stagger-1 { transition-delay: 0.06s; }
+    .scene.active .stagger-2 { transition-delay: 0.14s; }
+    .scene.active .stagger-3 { transition-delay: 0.22s; }
+    .scene.active .stagger-4 { transition-delay: 0.30s; }
+    .scene.active .stagger-5 { transition-delay: 0.38s; }
+    .scene.active .stagger-6 { transition-delay: 0.46s; }
 
-    /* Etiqueta limpia en bronce (sin líneas ni prefijos numéricos) */
-    .eyebrow-clean {
-      font-family: 'Montserrat', sans-serif;
-      font-weight: 600;
-      font-size: 0.85cqw;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      color: var(--bronze-accent);
-      display: block;
+    /* =========================================================
+       PILARES ARQUITECTÓNICOS ABIERTOS (SIN CAJAS GENÉRICAS NI NÚMEROS)
+    ========================================================= */
+    .arch-pillar {
+      position: relative;
+      padding: clamp(1.15rem, 1.6vw, 1.65rem) clamp(1.25rem, 1.75vw, 1.85rem);
+      border-top: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0%, rgba(255, 255, 255, 0.005) 100%);
+      transition: background 0.35s ease, transform 0.35s ease, border-color 0.35s ease;
+      overflow: hidden;
     }
 
-    .h1-editorial {
+    .arch-pillar::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: linear-gradient(180deg, var(--copper-highlight), var(--bronze-accent));
+      box-shadow: 0 0 14px rgba(214, 155, 102, 0.5);
+    }
+
+    /* Destello ambiental sutil */
+    .arch-pillar::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 80%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(214, 155, 102, 0.06), transparent);
+      transform: skewX(-18deg);
+      animation: pillarShimmer 7s infinite ease-in-out;
+      pointer-events: none;
+    }
+
+    .arch-pillar:nth-child(2)::after { animation-delay: 1.1s; }
+    .arch-pillar:nth-child(3)::after { animation-delay: 2.2s; }
+    .arch-pillar:nth-child(4)::after { animation-delay: 3.3s; }
+    .arch-pillar:nth-child(5)::after { animation-delay: 4.4s; }
+    .arch-pillar:nth-child(6)::after { animation-delay: 5.5s; }
+
+    @keyframes pillarShimmer {
+      0%, 60% { left: -120%; }
+      100% { left: 160%; }
+    }
+
+    .arch-pillar:hover {
+      background: linear-gradient(90deg, rgba(181, 120, 52, 0.11) 0%, rgba(255, 255, 255, 0.02) 100%);
+      border-color: rgba(214, 155, 102, 0.32);
+      transform: translateX(3px);
+    }
+
+    .pillar-title {
       font-family: 'Montserrat', sans-serif;
       font-weight: 700;
-      font-size: 2.65cqw;
-      line-height: 1.15;
-      letter-spacing: -0.02em;
-      color: var(--text-heading);
+      font-size: clamp(1.08rem, 1.3vw, 1.32rem);
+      line-height: 1.28;
+      color: var(--text-white);
+      margin-bottom: 0.45rem;
     }
 
-    .h2-editorial {
-      font-family: 'Montserrat', sans-serif;
-      font-weight: 700;
-      font-size: 2.35cqw;
-      line-height: 1.16;
-      letter-spacing: -0.02em;
-      color: var(--text-heading);
-    }
-
-    .subtitle-editorial {
+    .pillar-text {
       font-family: 'Inter', sans-serif;
       font-weight: 400;
-      font-size: 1.12cqw;
+      font-size: clamp(0.92rem, 1.02vw, 1.04rem);
       line-height: 1.55;
-      color: var(--text-body);
+      color: var(--text-silver);
     }
 
     /* =========================================================
-       BLOQUES ARQUITECTÓNICOS DE ALTA GAMA
-       - Borde izquierdo sólido 2px #B57834
-       - Superficie translúcida sutil rgba(255,255,255,0.025)
-       - Líneas superior e inferior finas rgba(226,220,211,0.12)
-       - Esquinas rectas arquitectónicas (2px)
-       - Tipografía amplia y legible (~21px título / ~15.5px texto)
+       INTERACTIVIDAD EN DIAGRAMAS SVG
     ========================================================= */
-    .arch-block {
-      background-color: var(--surface-arch);
-      border-left: 2px solid var(--bronze-accent);
-      border-top: 1px solid var(--hairline-subtle);
-      border-bottom: 1px solid var(--hairline-subtle);
-      border-right: none;
-      border-radius: 2px;
-      padding: 1.5cqw 1.75cqw;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
+    .svg-interactive-node {
+      cursor: pointer;
+      transition: transform 0.3s ease, filter 0.3s ease;
     }
 
-    .arch-block-compact {
-      background-color: var(--surface-arch);
-      border-left: 2px solid var(--bronze-accent);
-      border-top: 1px solid var(--hairline-subtle);
-      border-bottom: 1px solid var(--hairline-subtle);
-      border-right: none;
-      border-radius: 2px;
-      padding: 1.05cqw 1.35cqw;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
+    .svg-interactive-node:hover {
+      filter: drop-shadow(0 0 12px rgba(214, 155, 102, 0.45));
     }
 
-    .arch-title {
-      font-family: 'Montserrat', sans-serif;
-      font-weight: 700;
-      font-size: 1.42cqw;
-      line-height: 1.25;
-      color: var(--text-heading);
-      margin-bottom: 0.42cqw;
+    .rotate-slow {
+      transform-origin: 310px 190px;
+      animation: spinClockwise 26s linear infinite;
     }
 
-    .arch-desc {
-      font-family: 'Inter', sans-serif;
-      font-weight: 400;
-      font-size: 1.05cqw;
-      line-height: 1.5;
-      color: var(--text-body);
+    .rotate-reverse-slow {
+      transform-origin: 310px 190px;
+      animation: spinCounterClockwise 34s linear infinite;
     }
 
-    .arch-title-sm {
-      font-family: 'Montserrat', sans-serif;
-      font-weight: 700;
-      font-size: 1.15cqw;
-      line-height: 1.25;
-      color: var(--text-heading);
-      margin-bottom: 0.25cqw;
+    .radar-sweep {
+      transform-origin: 240px 145px;
+      animation: spinClockwise 7s linear infinite;
     }
 
-    .arch-desc-sm {
-      font-family: 'Inter', sans-serif;
-      font-weight: 400;
-      font-size: 0.94cqw;
-      line-height: 1.45;
-      color: var(--text-body);
+    .closing-ring-1 {
+      transform-origin: 200px 200px;
+      animation: radarPulse 4.5s ease-out infinite;
     }
 
-    /* Animaciones SVG continuas */
-    .svg-orbit-slow {
-      transform-origin: 310px 180px;
-      animation: spinSlow 28s linear infinite;
+    .closing-ring-2 {
+      transform-origin: 200px 200px;
+      animation: radarPulse 4.5s ease-out infinite 1.5s;
     }
 
-    @keyframes spinSlow {
+    .closing-ring-3 {
+      transform-origin: 200px 200px;
+      animation: radarPulse 4.5s ease-out infinite 3s;
+    }
+
+    @keyframes spinClockwise {
       to { transform: rotate(360deg); }
     }
 
-    /* Iluminación secuencial en nodos de gobernanza (Escena 3) */
-    .scene.active .gov-step-1 { animation: stepGlow 6s infinite 0.2s; }
-    .scene.active .gov-step-2 { animation: stepGlow 6s infinite 1.7s; }
-    .scene.active .gov-step-3 { animation: stepGlow 6s infinite 3.2s; }
-    .scene.active .gov-step-4 { animation: stepGlow 6s infinite 4.7s; }
-
-    @keyframes stepGlow {
-      0%, 100% { filter: drop-shadow(0 0 0px transparent); }
-      14%, 28% { filter: drop-shadow(0 0 10px rgba(214, 155, 102, 0.72)); }
+    @keyframes spinCounterClockwise {
+      to { transform: rotate(-360deg); }
     }
 
-    /* Botón CTA sólido bronce #A46623 */
-    .btn-audit-cta {
+    @keyframes radarPulse {
+      0% { transform: scale(0.65); opacity: 0.65; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+
+    /* Secuencia activa en Escena 3 */
+    .scene.active .gov-node-1 { animation: govPulse 6.5s infinite 0.1s; }
+    .scene.active .gov-node-2 { animation: govPulse 6.5s infinite 1.7s; }
+    .scene.active .gov-node-3 { animation: govPulse 6.5s infinite 3.3s; }
+    .scene.active .gov-node-4 { animation: govPulse 6.5s infinite 4.9s; }
+
+    @keyframes govPulse {
+      0%, 100% { filter: drop-shadow(0 0 0px transparent); }
+      12%, 26% { filter: drop-shadow(0 0 14px rgba(214, 155, 102, 0.85)); }
+    }
+
+    /* =========================================================
+       BOTÓN EJECUTIVO SOLICITAR AUDITORÍA (ESCENA 5)
+    ========================================================= */
+    .btn-cta-audit {
       position: relative;
       display: inline-flex;
       align-items: center;
-      gap: 0.75cqw;
-      background-color: var(--bronze-solid);
+      gap: 0.75rem;
+      background-color: var(--bronze-primary);
       color: #FFFFFF;
       font-family: 'Montserrat', sans-serif;
       font-weight: 700;
-      font-size: 0.98cqw;
+      font-size: clamp(0.88rem, 1vw, 1rem);
       letter-spacing: 0.16em;
-      padding: 1.1cqw 2.45cqw;
-      border-radius: 4px;
-      border: 1px solid rgba(214, 155, 102, 0.45);
+      padding: 1.05rem 2.4rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(214, 155, 102, 0.5);
       box-shadow:
-        0 14px 32px rgba(164, 102, 35, 0.38),
-        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+        0 16px 38px rgba(164, 102, 35, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      cursor: pointer;
       overflow: hidden;
-      text-decoration: none;
-      transition: transform 0.25s ease, background-color 0.25s ease;
+      transition: transform 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
     }
 
-    .btn-audit-cta:hover {
+    .btn-cta-audit:hover {
       background-color: var(--bronze-accent);
-      transform: translateY(-1px);
+      transform: translateY(-2px);
+      box-shadow: 0 20px 44px rgba(181, 120, 52, 0.52);
     }
 
-    .btn-audit-cta::after {
+    .btn-cta-audit::after {
       content: '';
       position: absolute;
       top: 0;
       left: -100%;
-      width: 60%;
+      width: 55%;
       height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.24), transparent);
       transform: skewX(-20deg);
-      animation: ctaSheen 3.6s infinite ease-in-out;
+      animation: ctaSweep 3.8s infinite ease-in-out;
     }
 
-    @keyframes ctaSheen {
+    @keyframes ctaSweep {
       0%, 55% { left: -100%; }
       100% { left: 160%; }
     }
 
-    /* Barra flotante inferior de control */
-    .control-bar {
-      background: rgba(21, 30, 39, 0.88);
+    /* =========================================================
+       BARRA INFERIOR MINIMALISTA DE CAPÍTULOS (?embed=1)
+    ========================================================= */
+    .embed-chapter-bar {
+      position: relative;
+      z-index: 25;
+      width: 100%;
+      border-top: 1px solid rgba(226, 220, 211, 0.1);
+      background: rgba(21, 30, 39, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .embed-chapter-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 0.75rem clamp(1.25rem, 3vw, 2.75rem);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .chapter-tabs-scroll {
+      display: flex;
+      align-items: center;
+      gap: clamp(0.65rem, 1.5vw, 1.5rem);
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex: 1;
+    }
+
+    .chapter-tabs-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chapter-tab {
+      position: relative;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: 'Montserrat', sans-serif;
+      font-size: clamp(0.72rem, 0.85vw, 0.82rem);
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      padding: 0.55rem 0.25rem 0.7rem 0.25rem;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color 0.25s ease;
+    }
+
+    .chapter-tab:hover {
+      color: var(--text-white);
+    }
+
+    .chapter-tab.active {
+      color: var(--text-white);
+      font-weight: 600;
+    }
+
+    .chapter-progress-track {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .chapter-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--bronze-accent), var(--copper-highlight));
+      box-shadow: 0 0 8px rgba(214, 155, 102, 0.65);
+    }
+
+    .embed-play-toggle {
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      border: 1px solid rgba(226, 220, 211, 0.16);
+      background: rgba(29, 40, 52, 0.85);
+      color: var(--text-silver);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .embed-play-toggle:hover {
+      border-color: var(--bronze-accent);
+      color: var(--text-white);
+    }
+
+    /* =========================================================
+       CONTROLES EN MODO STANDALONE
+    ========================================================= */
+    .standalone-header {
+      position: relative;
+      z-index: 25;
+      width: 100%;
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 1.35rem clamp(1.25rem, 3vw, 2.75rem) 0 clamp(1.25rem, 3vw, 2.75rem);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .standalone-controls {
+      background: rgba(21, 30, 39, 0.9);
       backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
       border: 1px solid rgba(226, 220, 211, 0.14);
       border-radius: 10px;
-      padding: 0.65rem 0.95rem;
+      padding: 0.65rem 1rem;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 0.75rem;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
     }
 
-    .ctrl-btn {
-      background: rgba(29, 40, 52, 0.92);
-      border: 1px solid rgba(226, 220, 211, 0.14);
+    .std-btn {
+      background: #1D2834;
+      border: 1px solid rgba(226, 220, 211, 0.15);
       color: #FFFFFF;
       font-family: 'Montserrat', sans-serif;
       font-size: 0.78rem;
@@ -424,76 +650,61 @@
       padding: 0.48rem 0.85rem;
       border-radius: 6px;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.4rem;
       transition: all 0.2s ease;
     }
 
-    .ctrl-btn:hover {
-      border-color: rgba(181, 120, 52, 0.55);
-      background: #243241;
-    }
-
-    .scene-num-pill {
-      position: relative;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(226, 220, 211, 0.12);
-      color: var(--text-muted);
-      font-family: 'Montserrat', sans-serif;
-      font-size: 0.76rem;
-      font-weight: 500;
-      padding: 0.44rem 0.85rem;
-      border-radius: 6px;
-      cursor: pointer;
-      overflow: hidden;
-      transition: all 0.2s ease;
-    }
-
-    .scene-num-pill:hover {
-      color: #FFFFFF;
-      border-color: rgba(181, 120, 52, 0.45);
-    }
-
-    .scene-num-pill.active {
-      background: rgba(181, 120, 52, 0.18);
+    .std-btn:hover {
       border-color: var(--bronze-accent);
-      color: #FFFFFF;
-      font-weight: 600;
-    }
-
-    .pill-mini-progress {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      height: 2px;
-      width: 0%;
-      background: var(--bronze-highlight);
+      background: #253342;
     }
   </style>
 </head>
 <body>
 
-  <div class="showcase-shell">
-    <!-- LIENZO PANORÁMICO 16:9 -->
-    <main id="stageContainer" class="stage-16-9" aria-label="Presentación ejecutiva AB Automations">
-      <!-- Barra superior delgada de progreso -->
-      <div class="top-progress-track">
-        <div id="topProgressFill" class="top-progress-fill"></div>
+  <div class="showcase-wrapper">
+    <!-- ESCENARIO PRINCIPAL -->
+    <main id="stageCanvas" class="stage-canvas" aria-label="Presentación ejecutiva AB Automations">
+
+      <!-- =========================================================
+           CAPA AMBIENTAL CONTINUA (60 FPS DETRÁS DE TODAS LAS ESCENAS)
+      ========================================================= -->
+      <div class="ambient-layer" aria-hidden="true">
+        <div class="ambient-glow-orb"></div>
+        <div class="ambient-glow-secondary"></div>
+
+        <!-- Haces de luz recorriendo la retícula -->
+        <div class="ambient-beam-h" style="top: 24%; animation-delay: 0s;"></div>
+        <div class="ambient-beam-h" style="top: 68%; animation-delay: 4.5s;"></div>
+        <div class="ambient-beam-v" style="left: 32%; animation-delay: 1.5s;"></div>
+        <div class="ambient-beam-v" style="left: 74%; animation-delay: 6s;"></div>
+
+        <!-- Cuadrícula SVG con nodos de intersección que respiran -->
+        <svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="archGridPattern" width="64" height="64" patternUnits="userSpaceOnUse">
+              <path d="M 64 0 L 0 0 0 64" fill="none" stroke="rgba(255,255,255,0.032)" stroke-width="1"/>
+              <circle cx="0" cy="0" r="1.3" fill="rgba(214,155,102,0.18)">
+                <animate attributeName="opacity" values="0.15;0.55;0.15" dur="5s" repeatCount="indefinite"/>
+              </circle>
+            </pattern>
+            <radialGradient id="gridMaskGrad" cx="50%" cy="50%" r="55%">
+              <stop offset="55%" stop-color="white" stop-opacity="1"/>
+              <stop offset="100%" stop-color="white" stop-opacity="0"/>
+            </radialGradient>
+            <mask id="gridFadeMask">
+              <rect width="100%" height="100%" fill="url(#gridMaskGrad)"/>
+            </mask>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#archGridPattern)" mask="url(#gridFadeMask)"/>
+        </svg>
       </div>
 
-      <!-- Fondo arquitectónico -->
-      <div class="arch-grid-overlay"></div>
-      <div class="ambient-lighting"></div>
-
-      <!-- Encabezado de marca persistente -->
-      <header class="stage-header">
-        <div class="flex items-center" style="gap: 0.85cqw;">
-          <!-- Monograma SVG geométrico AB -->
-          <svg style="width: 2.75cqw; height: 1.9cqw;" viewBox="0 0 140 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <!-- ENCABEZADO EN MODO STANDALONE / GRABACIÓN -->
+      <header class="standalone-header">
+        <div class="flex items-center gap-3">
+          <svg class="w-10 h-7" viewBox="0 0 140 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <defs>
-              <linearGradient id="abBronzeGrad" x1="10" y1="84" x2="130" y2="14" gradientUnits="userSpaceOnUse">
+              <linearGradient id="logoGradTop" x1="10" y1="84" x2="130" y2="14" gradientUnits="userSpaceOnUse">
                 <stop offset="0%" stop-color="#A46623"/>
                 <stop offset="52%" stop-color="#D69B66"/>
                 <stop offset="100%" stop-color="#B57834"/>
@@ -501,558 +712,572 @@
             </defs>
             <path d="M20 82L48 14H60L88 82H74L68 65H40L34 82H20ZM44 54H64L54 28L44 54Z" fill="#FFFFFF"/>
             <path d="M84 14H112C124 14 132 21 132 31C132 39 127 44 120 46C129 48 135 55 135 64C135 75 126 82 112 82H84V14ZM97 42H110C116 42 120 38 120 33C120 28 116 24 110 24H97V42ZM97 71H111C118 71 122 67 122 61C122 55 118 51 111 51H97V71Z" fill="#FFFFFF" fill-opacity="0.94"/>
-            <path d="M8 86C28 60 54 62 72 36C86 16 105 10 124 16C106 18 93 27 81 45C63 72 34 68 8 86Z" fill="url(#abBronzeGrad)"/>
+            <path d="M8 86C28 60 54 62 72 36C86 16 105 10 124 16C106 18 93 27 81 45C63 72 34 68 8 86Z" fill="url(#logoGradTop)"/>
           </svg>
           <div>
-            <div style="font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 1cqw; letter-spacing: 0.16em; color: #FFFFFF; line-height: 1.1;">
+            <div style="font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 0.9rem; letter-spacing: 0.16em;">
               AB AUTOMATIONS
             </div>
-            <div style="font-family: 'Montserrat', sans-serif; font-weight: 500; font-size: 0.54cqw; letter-spacing: 0.24em; color: #94A3B8; margin-top: 0.14cqw;">
+            <div style="font-family: 'Montserrat', sans-serif; font-weight: 500; font-size: 0.56rem; letter-spacing: 0.24em; color: #94A3B8;">
               AUTOMATION FOR BUSINESS
             </div>
           </div>
         </div>
 
-        <div id="sceneIndexText" class="scene-index-indicator">01 / 05</div>
+        <div id="hoverStatusBadge" class="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full border border-white/10 bg-[#151E27]/80 text-[11px] text-[#94A3B8]">
+          <span id="liveDot" class="w-2 h-2 rounded-full bg-[#B57834] animate-pulse"></span>
+          <span id="liveStatusText">FLUJO ACTIVO</span>
+        </div>
       </header>
 
       <!-- =========================================================
-           ESCENA 1 (6.5s) — COMPRENSIÓN EMPRESARIAL
+           CONTENEDOR DE LAS 5 ESCENAS
       ========================================================= -->
-      <section class="scene active" data-scene="0">
-        <div class="w-full grid grid-cols-12 items-center" style="gap: 3cqw;">
-          <!-- Narrativa Ejecutiva -->
-          <div class="col-span-6 flex flex-col items-start">
-            <span class="eyebrow-clean anim-up d-1" style="margin-bottom: 0.85cqw;">
-              COMPRENSIÓN EMPRESARIAL
-            </span>
+      <div class="scenes-viewport">
 
-            <h1 class="h1-editorial anim-up d-2" style="margin-bottom: 1.1cqw;">
-              Comprendemos su empresa antes de diseñar la arquitectura
-            </h1>
+        <!-- =======================================================
+             ESCENA 1 (6.5s) — ARQUITECTURA OPERATIVA
+        ======================================================= -->
+        <section class="scene active" data-scene="0">
+          <div class="w-full grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-12">
+            <!-- Narrativa -->
+            <div class="lg:col-span-6 flex flex-col items-start">
+              <span class="eyebrow-editorial reveal-item stagger-1 mb-3">
+                ARQUITECTURA OPERATIVA
+              </span>
 
-            <p class="subtitle-editorial anim-up d-3" style="margin-bottom: 1.55cqw;">
-              Analizamos la lógica real de su operación, sus reglas y la cultura de su equipo antes de implementar tecnología.
-            </p>
+              <h1 class="headline-hero reveal-item stagger-2 mb-5">
+                Comprendemos su empresa antes de diseñar la arquitectura
+              </h1>
 
-            <!-- 3 bloques arquitectónicos con barra lateral bronce -->
-            <div class="anim-up d-4 flex flex-col w-full" style="gap: 0.75cqw;">
-              <div class="arch-block-compact">
-                <div class="arch-title-sm">Diagnóstico operativo profundo</div>
-                <div class="arch-desc-sm">Mapeo de excepciones reales, cuellos de botella y reglas internas.</div>
-              </div>
-              <div class="arch-block-compact">
-                <div class="arch-title-sm">Automatización híbrida con criterio</div>
-                <div class="arch-desc-sm">Reglas determinísticas exactas combinadas con IA empresarial.</div>
-              </div>
-              <div class="arch-block-compact">
-                <div class="arch-title-sm">Supervisión humana permanente</div>
-                <div class="arch-desc-sm">Control ejecutivo y trazabilidad completa en cada decisión clave.</div>
+              <p class="lead-copy reveal-item stagger-3 mb-7">
+                Analizamos su lógica operativa, reglas de negocio y cultura interna para estructurar flujos que escalan sin fricción.
+              </p>
+
+              <!-- 3 bloques arquitectónicos abiertos (sin números) -->
+              <div class="reveal-item stagger-4 flex flex-col gap-3.5 w-full">
+                <div class="arch-pillar py-3.5 px-5">
+                  <div class="pillar-title text-base sm:text-lg mb-1">Diagnóstico de reglas y excepciones</div>
+                  <div class="pillar-text text-sm sm:text-base">Documentamos cómo opera realmente su equipo antes de conectar sistemas.</div>
+                </div>
+                <div class="arch-pillar py-3.5 px-5">
+                  <div class="pillar-title text-base sm:text-lg mb-1">Orquestación determinística + IA</div>
+                  <div class="pillar-text text-sm sm:text-base">Lógica exacta en tareas críticas y criterio inteligente donde aporta valor.</div>
+                </div>
               </div>
             </div>
-          </div>
 
-          <!-- Diagrama SVG Animado de Flujo Arquitectónico -->
-          <div class="col-span-6 anim-up d-3 flex items-center justify-center">
-            <svg viewBox="0 0 600 360" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <radialGradient id="nodeBronzeHalo" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stop-color="#D69B66" stop-opacity="0.28"/>
-                  <stop offset="70%" stop-color="#A46623" stop-opacity="0.05"/>
-                  <stop offset="100%" stop-color="#1D2834" stop-opacity="0"/>
-                </radialGradient>
-                <linearGradient id="trackGrad" x1="360" y1="180" x2="585" y2="180" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#D69B66"/>
-                  <stop offset="100%" stop-color="#B57834"/>
-                </linearGradient>
-              </defs>
+            <!-- Diagrama SVG Interactivo de Orquestación -->
+            <div class="lg:col-span-6 reveal-item stagger-3 flex items-center justify-center">
+              <svg viewBox="0 0 620 380" class="w-full h-auto max-w-[640px]" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <radialGradient id="coreGlow1" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#D69B66" stop-opacity="0.32"/>
+                    <stop offset="65%" stop-color="#A46623" stop-opacity="0.06"/>
+                    <stop offset="100%" stop-color="#1D2834" stop-opacity="0"/>
+                  </radialGradient>
+                  <linearGradient id="outStreamGrad" x1="365" y1="190" x2="605" y2="190" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#D69B66"/>
+                    <stop offset="100%" stop-color="#B57834"/>
+                  </linearGradient>
+                </defs>
 
-              <circle cx="310" cy="180" r="105" fill="url(#nodeBronzeHalo)"/>
+                <!-- Resplandor del núcleo -->
+                <circle cx="310" cy="190" r="118" fill="url(#coreGlow1)"/>
 
-              <!-- Rutas de entrada -->
-              <path id="inPath1" d="M 142 78 C 205 46, 228 142, 266 164" stroke="#94A3B8" stroke-opacity="0.4" stroke-width="1.5" stroke-dasharray="4 4"/>
-              <path id="inPath2" d="M 142 180 C 194 206, 224 156, 262 180" stroke="#94A3B8" stroke-opacity="0.48" stroke-width="1.5" stroke-dasharray="4 4"/>
-              <path id="inPath3" d="M 142 282 C 205 312, 228 214, 266 196" stroke="#94A3B8" stroke-opacity="0.4" stroke-width="1.5" stroke-dasharray="4 4"/>
+                <!-- Rutas de entrada -->
+                <path id="s1In1" d="M 176 74 C 232 74, 240 160, 266 174" stroke="#94A3B8" stroke-opacity="0.42" stroke-width="1.5" stroke-dasharray="4 4"/>
+                <path id="s1In2" d="M 176 190 L 260 190" stroke="#94A3B8" stroke-opacity="0.52" stroke-width="1.5" stroke-dasharray="4 4"/>
+                <path id="s1In3" d="M 176 306 C 232 306, 240 220, 266 206" stroke="#94A3B8" stroke-opacity="0.42" stroke-width="1.5" stroke-dasharray="4 4"/>
 
-              <circle r="3.2" fill="#CBD5E1">
-                <animateMotion dur="2.8s" repeatCount="indefinite">
-                  <mpath href="#inPath1"/>
-                </animateMotion>
-              </circle>
-              <circle r="3.2" fill="#D69B66">
-                <animateMotion dur="2.4s" begin="0.6s" repeatCount="indefinite">
-                  <mpath href="#inPath2"/>
-                </animateMotion>
-              </circle>
-              <circle r="3.2" fill="#CBD5E1">
-                <animateMotion dur="3.0s" begin="1.1s" repeatCount="indefinite">
-                  <mpath href="#inPath3"/>
-                </animateMotion>
-              </circle>
-
-              <!-- Nodos de entrada -->
-              <g transform="translate(16, 56)">
-                <rect width="126" height="44" rx="2" fill="#151E27" stroke="rgba(226, 220, 211, 0.18)" stroke-width="1.2"/>
-                <rect x="0" y="0" width="2" height="44" fill="#94A3B8"/>
-                <text x="20" y="26" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="12" font-weight="600">Pedidos</text>
-              </g>
-
-              <g transform="translate(16, 158)">
-                <rect width="126" height="44" rx="2" fill="#151E27" stroke="rgba(226, 220, 211, 0.18)" stroke-width="1.2"/>
-                <rect x="0" y="0" width="2" height="44" fill="#94A3B8"/>
-                <text x="20" y="26" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="12" font-weight="600">Correos</text>
-              </g>
-
-              <g transform="translate(16, 260)">
-                <rect width="126" height="44" rx="2" fill="#151E27" stroke="rgba(226, 220, 211, 0.18)" stroke-width="1.2"/>
-                <rect x="0" y="0" width="2" height="44" fill="#94A3B8"/>
-                <text x="20" y="26" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="12" font-weight="600">Documentos</text>
-              </g>
-
-              <!-- Núcleo Central de Bronce -->
-              <circle cx="310" cy="180" r="56" stroke="#B57834" stroke-opacity="0.34" stroke-width="1" stroke-dasharray="6 4" class="svg-orbit-slow"/>
-              <circle cx="310" cy="180" r="44" fill="#151E27" stroke="#D69B66" stroke-width="1.8"/>
-              <polygon points="310,158 329,191 291,191" fill="#A46623" stroke="#D69B66" stroke-width="1.2"/>
-
-              <rect x="236" y="246" width="148" height="24" rx="2" fill="#151E27" stroke="rgba(181, 120, 52, 0.45)" stroke-width="1"/>
-              <text x="310" y="262" text-anchor="middle" fill="#D69B66" font-family="Montserrat, sans-serif" font-size="9.5" font-weight="600" letter-spacing="0.8">LÓGICA Y REGLAS</text>
-
-              <!-- 3 Rutas de Salida Paralelas -->
-              <path id="outPath1" d="M 352 166 L 378 82 L 414 82" stroke="url(#trackGrad)" stroke-width="1.8"/>
-              <path id="outPath2" d="M 354 180 L 414 180" stroke="url(#trackGrad)" stroke-width="1.8"/>
-              <path id="outPath3" d="M 352 194 L 378 278 L 414 278" stroke="url(#trackGrad)" stroke-width="1.8"/>
-
-              <circle r="3.6" fill="#D69B66">
-                <animateMotion dur="2.1s" repeatCount="indefinite">
-                  <mpath href="#outPath1"/>
-                </animateMotion>
-              </circle>
-              <circle r="3.6" fill="#FFFFFF">
-                <animateMotion dur="1.8s" begin="0.4s" repeatCount="indefinite">
-                  <mpath href="#outPath2"/>
-                </animateMotion>
-              </circle>
-              <circle r="3.6" fill="#D69B66">
-                <animateMotion dur="2.1s" begin="0.8s" repeatCount="indefinite">
-                  <mpath href="#outPath3"/>
-                </animateMotion>
-              </circle>
-
-              <!-- Salidas Estructuradas -->
-              <g transform="translate(414, 60)">
-                <rect width="172" height="44" rx="2" fill="#151E27" stroke="rgba(226, 220, 211, 0.16)" stroke-width="1.2"/>
-                <rect x="0" y="0" width="2.5" height="44" fill="#B57834"/>
-                <text x="16" y="26" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="11.5" font-weight="600">Flujo Trazable</text>
-              </g>
-
-              <g transform="translate(414, 158)">
-                <rect width="172" height="44" rx="2" fill="#151E27" stroke="rgba(226, 220, 211, 0.16)" stroke-width="1.2"/>
-                <rect x="0" y="0" width="2.5" height="44" fill="#B57834"/>
-                <text x="16" y="26" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="11.5" font-weight="600">Agente IA con Criterio</text>
-              </g>
-
-              <g transform="translate(414, 256)">
-                <rect width="172" height="44" rx="2" fill="#151E27" stroke="rgba(226, 220, 211, 0.16)" stroke-width="1.2"/>
-                <rect x="0" y="0" width="2.5" height="44" fill="#B57834"/>
-                <text x="16" y="26" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="11.5" font-weight="600">Supervisión Ejecutiva</text>
-              </g>
-            </svg>
-          </div>
-        </div>
-      </section>
-
-      <!-- =========================================================
-           ESCENA 2 (6.5s) — INFRAESTRUCTURA DEDICADA
-      ========================================================= -->
-      <section class="scene" data-scene="1">
-        <div class="w-full grid grid-cols-12 items-center" style="gap: 3cqw;">
-          <!-- Columna Izquierda: Diagrama SVG Técnico de Servidor Dedicado Aislado -->
-          <div class="col-span-6 anim-up d-2 flex items-center justify-center">
-            <svg viewBox="0 0 600 365" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <!-- Perímetro Aislado Exterior -->
-              <rect x="14" y="16" width="572" height="332" rx="4" fill="#151E27" stroke="rgba(181, 120, 52, 0.45)" stroke-width="1.4"/>
-              <rect x="22" y="24" width="556" height="316" rx="2" stroke="rgba(226, 220, 211, 0.08)" stroke-width="1" stroke-dasharray="6 4"/>
-
-              <!-- Cabecera del Servidor Dedicado -->
-              <g transform="translate(38, 42)">
-                <path d="M12 2L22 6V13C22 19.2 17.7 24.9 12 26.5C6.3 24.9 2 19.2 2 13V6L12 2Z" fill="rgba(181, 120, 52, 0.18)" stroke="#D69B66" stroke-width="1.5"/>
-                <path d="M8.5 14L11 16.5L16 11.5" stroke="#D69B66" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-                <text x="34" y="18" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="12.5" font-weight="700" letter-spacing="0.8">ENTORNO DEDICADO AISLADO</text>
-
-                <rect x="382" y="2" width="142" height="24" rx="2" fill="rgba(164, 102, 35, 0.16)" stroke="rgba(214, 155, 102, 0.4)" stroke-width="1"/>
-                <text x="453" y="17" text-anchor="middle" fill="#D69B66" font-family="Montserrat, sans-serif" font-size="9" font-weight="600" letter-spacing="0.8">ACCESO PRIVADO 2FA</text>
-              </g>
-
-              <line x1="38" y1="82" x2="562" y2="82" stroke="rgba(226, 220, 211, 0.1)" stroke-width="1"/>
-
-              <!-- Módulo Izquierdo: Reglas Determinísticas -->
-              <g transform="translate(38, 104)">
-                <rect width="212" height="156" rx="2" fill="#1D2834" stroke="rgba(226, 220, 211, 0.14)" stroke-width="1.2"/>
-                <rect x="0" y="0" width="2.5" height="156" fill="#B57834"/>
-                <text x="18" y="28" fill="#B57834" font-family="Montserrat, sans-serif" font-size="9.5" font-weight="600" letter-spacing="1.2">CAPA DETERMINÍSTICA</text>
-                <text x="18" y="52" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="14" font-weight="700">Validación Exacta</text>
-                <text x="18" y="78" fill="#CBD5E1" font-family="Inter, sans-serif" font-size="11.2">• Reglas de negocio estrictas</text>
-                <text x="18" y="99" fill="#CBD5E1" font-family="Inter, sans-serif" font-size="11.2">• Permisos mínimos revocables</text>
-                <text x="18" y="120" fill="#CBD5E1" font-family="Inter, sans-serif" font-size="11.2">• Conexión directa con ERP/CRM</text>
-                <text x="18" y="141" fill="#CBD5E1" font-family="Inter, sans-serif" font-size="11.2">• Ejecución predecible 24/7</text>
-              </g>
-
-              <!-- Canal Central Cifrado -->
-              <path id="bridgeRight" d="M 250 172 L 350 172" stroke="#D69B66" stroke-width="1.6" stroke-dasharray="4 4"/>
-              <path id="bridgeLeft" d="M 350 196 L 250 196" stroke="#94A3B8" stroke-opacity="0.55" stroke-width="1.4" stroke-dasharray="4 4"/>
-
-              <circle r="3.5" fill="#D69B66">
-                <animateMotion dur="1.7s" repeatCount="indefinite">
-                  <mpath href="#bridgeRight"/>
-                </animateMotion>
-              </circle>
-              <circle r="3" fill="#FFFFFF">
-                <animateMotion dur="1.9s" begin="0.5s" repeatCount="indefinite">
-                  <mpath href="#bridgeLeft"/>
-                </animateMotion>
-              </circle>
-
-              <!-- Candado Central -->
-              <circle cx="300" cy="184" r="19" fill="#151E27" stroke="#D69B66" stroke-width="1.5"/>
-              <rect x="293" y="182" width="14" height="11" rx="1.5" fill="#A46623" stroke="#D69B66" stroke-width="1.2"/>
-              <path d="M296 182V178C296 175.8 297.8 174 300 174C302.2 174 304 175.8 304 178V182" stroke="#D69B66" stroke-width="1.4"/>
-
-              <!-- Módulo Derecho: Agentes IA Empresariales -->
-              <g transform="translate(350, 104)">
-                <rect width="212" height="156" rx="2" fill="#1D2834" stroke="rgba(226, 220, 211, 0.14)" stroke-width="1.2"/>
-                <rect x="0" y="0" width="2.5" height="156" fill="#B57834"/>
-                <text x="18" y="28" fill="#B57834" font-family="Montserrat, sans-serif" font-size="9.5" font-weight="600" letter-spacing="1.2">CAPA COGNITIVA</text>
-                <text x="18" y="52" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="14" font-weight="700">Agentes IA Privados</text>
-                <text x="18" y="78" fill="#CBD5E1" font-family="Inter, sans-serif" font-size="11.2">• Lectura de documentos y PDF</text>
-                <text x="18" y="99" fill="#CBD5E1" font-family="Inter, sans-serif" font-size="11.2">• Clasificación de solicitudes</text>
-                <text x="18" y="120" fill="#CBD5E1" font-family="Inter, sans-serif" font-size="11.2">• Resolución de excepciones</text>
-                <text x="18" y="141" fill="#CBD5E1" font-family="Inter, sans-serif" font-size="11.2">• Sin entrenamiento público</text>
-              </g>
-
-              <!-- Barra Inferior de Bitácora Auditada -->
-              <g transform="translate(38, 280)">
-                <rect width="524" height="40" rx="2" fill="#1D2834" stroke="rgba(181, 120, 52, 0.35)" stroke-width="1"/>
-                <circle cx="20" cy="20" r="4" fill="#D69B66">
-                  <animate attributeName="opacity" values="0.4;1;0.4" dur="2s" repeatCount="indefinite"/>
+                <!-- Partículas continuas de entrada -->
+                <circle r="3.4" fill="#CBD5E1">
+                  <animateMotion dur="2.5s" repeatCount="indefinite"><mpath href="#s1In1"/></animateMotion>
                 </circle>
-                <text x="36" y="24" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="11.5" font-weight="500">
-                  Cifrado en tránsito · Permisos mínimos · Bitácora auditable
-                </text>
-                <text x="506" y="24" text-anchor="end" fill="#D69B66" font-family="Montserrat, sans-serif" font-size="9.5" font-weight="600" letter-spacing="1">ACTIVO</text>
-              </g>
-            </svg>
-          </div>
+                <circle r="3.4" fill="#D69B66">
+                  <animateMotion dur="2.1s" begin="0.4s" repeatCount="indefinite"><mpath href="#s1In2"/></animateMotion>
+                </circle>
+                <circle r="3.4" fill="#CBD5E1">
+                  <animateMotion dur="2.7s" begin="0.9s" repeatCount="indefinite"><mpath href="#s1In3"/></animateMotion>
+                </circle>
 
-          <!-- Columna Derecha: Narrativa + 3 Bloques Arquitectónicos -->
-          <div class="col-span-6 flex flex-col items-start">
-            <span class="eyebrow-clean anim-up d-1" style="margin-bottom: 0.85cqw;">
-              INFRAESTRUCTURA DEDICADA
-            </span>
+                <!-- Canales de Entrada Interactivos -->
+                <g class="svg-interactive-node" transform="translate(12, 48)">
+                  <rect width="164" height="52" rx="3" fill="#151E27" stroke="rgba(226, 220, 211, 0.18)" stroke-width="1.2"/>
+                  <rect x="0" y="0" width="3" height="52" fill="#94A3B8"/>
+                  <text x="16" y="24" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="11.5" font-weight="600">Ventas y CRM</text>
+                  <text x="16" y="40" fill="#94A3B8" font-family="Inter, sans-serif" font-size="9.5">Cotizaciones y pedidos</text>
+                </g>
 
-            <h2 class="h1-editorial anim-up d-2" style="margin-bottom: 1.1cqw;">
-              Infraestructura dedicada para operaciones críticas
-            </h2>
+                <g class="svg-interactive-node" transform="translate(12, 164)">
+                  <rect width="164" height="52" rx="3" fill="#151E27" stroke="rgba(226, 220, 211, 0.18)" stroke-width="1.2"/>
+                  <rect x="0" y="0" width="3" height="52" fill="#94A3B8"/>
+                  <text x="16" y="24" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="11.5" font-weight="600">Correos y Docs</text>
+                  <text x="16" y="40" fill="#94A3B8" font-family="Inter, sans-serif" font-size="9.5">PDF, facturas y contratos</text>
+                </g>
 
-            <p class="subtitle-editorial anim-up d-3" style="margin-bottom: 1.55cqw;">
-              Entornos aislados y diseñados para estabilidad, trazabilidad y escalabilidad sin depender de soluciones improvisadas.
-            </p>
+                <g class="svg-interactive-node" transform="translate(12, 280)">
+                  <rect width="164" height="52" rx="3" fill="#151E27" stroke="rgba(226, 220, 211, 0.18)" stroke-width="1.2"/>
+                  <rect x="0" y="0" width="3" height="52" fill="#94A3B8"/>
+                  <text x="16" y="24" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="11.5" font-weight="600">WhatsApp y Canal</text>
+                  <text x="16" y="40" fill="#94A3B8" font-family="Inter, sans-serif" font-size="9.5">Solicitudes operativas</text>
+                </g>
 
-            <div class="anim-up d-4 flex flex-col w-full" style="gap: 0.75cqw;">
-              <div class="arch-block-compact">
-                <div class="arch-title-sm">Servidor dedicado aislado</div>
-                <div class="arch-desc-sm">Entorno privado sin recursos compartidos y con accesos segmentados.</div>
-              </div>
-              <div class="arch-block-compact">
-                <div class="arch-title-sm">Integración nativa con sus sistemas</div>
-                <div class="arch-desc-sm">Conexión directa y segura con su ERP, CRM y flujos documentales.</div>
-              </div>
-              <div class="arch-block-compact">
-                <div class="arch-title-sm">Trazabilidad y monitoreo continuo</div>
-                <div class="arch-desc-sm">Bitácora auditable de cada evento y supervisión silenciosa 24/7.</div>
-              </div>
+                <!-- Núcleo Central Rotatorio de Lógica AB -->
+                <circle cx="310" cy="190" r="64" stroke="#B57834" stroke-opacity="0.28" stroke-width="1" stroke-dasharray="5 5" class="rotate-reverse-slow"/>
+                <circle cx="310" cy="190" r="52" stroke="#D69B66" stroke-opacity="0.5" stroke-width="1.3" stroke-dasharray="8 4" class="rotate-slow"/>
+                <circle cx="310" cy="190" r="42" fill="#151E27" stroke="#D69B66" stroke-width="1.8"/>
+                <polygon points="310,168 329,201 291,201" fill="#A46623" stroke="#D69B66" stroke-width="1.3"/>
+
+                <!-- Etiqueta del Núcleo -->
+                <rect x="234" y="256" width="152" height="24" rx="2" fill="#151E27" stroke="rgba(181, 120, 52, 0.5)" stroke-width="1"/>
+                <text x="310" y="271.5" text-anchor="middle" fill="#D69B66" font-family="Montserrat, sans-serif" font-size="9.5" font-weight="700" letter-spacing="0.8">NÚCLEO DE LÓGICA AB</text>
+
+                <!-- Telemetría Superior -->
+                <g transform="translate(232, 92)">
+                  <rect width="156" height="22" rx="11" fill="#151E27" stroke="rgba(214, 155, 102, 0.35)" stroke-width="1"/>
+                  <circle cx="14" cy="11" r="3" fill="#D69B66">
+                    <animate attributeName="opacity" values="0.3;1;0.3" dur="1.8s" repeatCount="indefinite"/>
+                  </circle>
+                  <text x="24" y="14.5" fill="#CBD5E1" font-family="Montserrat, sans-serif" font-size="8.5" font-weight="600" letter-spacing="0.6">TELEMETRÍA · &lt;120ms</text>
+                </g>
+
+                <!-- 3 Flujos Normalizados de Salida -->
+                <path id="s1Out1" d="M 356 174 C 384 160, 392 74, 434 74" stroke="url(#outStreamGrad)" stroke-width="1.8"/>
+                <path id="s1Out2" d="M 362 190 L 434 190" stroke="url(#outStreamGrad)" stroke-width="1.8"/>
+                <path id="s1Out3" d="M 356 206 C 384 220, 392 306, 434 306" stroke="url(#outStreamGrad)" stroke-width="1.8"/>
+
+                <circle r="3.8" fill="#D69B66">
+                  <animateMotion dur="2s" repeatCount="indefinite"><mpath href="#s1Out1"/></animateMotion>
+                </circle>
+                <circle r="3.8" fill="#FFFFFF">
+                  <animateMotion dur="1.7s" begin="0.35s" repeatCount="indefinite"><mpath href="#s1Out2"/></animateMotion>
+                </circle>
+                <circle r="3.8" fill="#D69B66">
+                  <animateMotion dur="2s" begin="0.7s" repeatCount="indefinite"><mpath href="#s1Out3"/></animateMotion>
+                </circle>
+
+                <!-- Salidas Determinísticas -->
+                <g class="svg-interactive-node" transform="translate(434, 48)">
+                  <rect width="174" height="52" rx="3" fill="#151E27" stroke="rgba(181, 120, 52, 0.35)" stroke-width="1.2"/>
+                  <rect x="0" y="0" width="3" height="52" fill="#B57834"/>
+                  <text x="16" y="24" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="11.5" font-weight="600">Validación Estricta</text>
+                  <text x="16" y="40" fill="#D69B66" font-family="Inter, sans-serif" font-size="9.5">Reglas sin margen de error</text>
+                </g>
+
+                <g class="svg-interactive-node" transform="translate(434, 164)">
+                  <rect width="174" height="52" rx="3" fill="#151E27" stroke="rgba(181, 120, 52, 0.35)" stroke-width="1.2"/>
+                  <rect x="0" y="0" width="3" height="52" fill="#B57834"/>
+                  <text x="16" y="24" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="11.5" font-weight="600">Criterio IA</text>
+                  <text x="16" y="40" fill="#D69B66" font-family="Inter, sans-serif" font-size="9.5">Clasificación y síntesis</text>
+                </g>
+
+                <g class="svg-interactive-node" transform="translate(434, 280)">
+                  <rect width="174" height="52" rx="3" fill="#151E27" stroke="rgba(181, 120, 52, 0.35)" stroke-width="1.2"/>
+                  <rect x="0" y="0" width="3" height="52" fill="#B57834"/>
+                  <text x="16" y="24" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="11.5" font-weight="600">Registro Auditable</text>
+                  <text x="16" y="40" fill="#D69B66" font-family="Inter, sans-serif" font-size="9.5">Bitácora y control humano</text>
+                </g>
+              </svg>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- =========================================================
-           ESCENA 3 (6.5s) — DATOS Y CUMPLIMIENTO
-      ========================================================= -->
-      <section class="scene" data-scene="2">
-        <div class="w-full grid grid-cols-12 items-center" style="gap: 2.6cqw;">
-          <!-- Columna Izquierda: Encabezado + Grid 2x2 de Bloques Arquitectónicos -->
-          <div class="col-span-7 flex flex-col items-start">
-            <span class="eyebrow-clean anim-up d-1" style="margin-bottom: 0.75cqw;">
-              DATOS Y CUMPLIMIENTO
-            </span>
+        <!-- =======================================================
+             ESCENA 2 (6.5s) — INFRAESTRUCTURA DEDICADA
+        ======================================================= -->
+        <section class="scene" data-scene="1">
+          <div class="w-full grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-12">
+            <!-- Columna Izquierda: Narrativa -->
+            <div class="lg:col-span-6 flex flex-col items-start">
+              <span class="eyebrow-editorial reveal-item stagger-1 mb-3">
+                INFRAESTRUCTURA DEDICADA
+              </span>
 
-            <h2 class="h2-editorial anim-up d-2" style="margin-bottom: 0.9cqw;">
-              Tratamiento riguroso de datos y respaldo formal
-            </h2>
-
-            <p class="subtitle-editorial anim-up d-3" style="margin-bottom: 1.45cqw; font-size: 1.05cqw;">
-              Operamos bajo estándares estrictos de confidencialidad, seguridad técnica y certeza jurídica y fiscal.
-            </p>
-
-            <!-- Grid 2x2 Arquitectónico -->
-            <div class="grid grid-cols-2 w-full" style="gap: 1.1cqw;">
-              <article class="arch-block anim-up d-3" style="padding: 1.25cqw 1.45cqw;">
-                <h3 class="arch-title" style="font-size: 1.25cqw;">Privacidad y APIs empresariales</h3>
-                <p class="arch-desc" style="font-size: 0.96cqw;">
-                  Sus datos no se comercializan ni se usan para entrenar modelos públicos.
-                </p>
-              </article>
-
-              <article class="arch-block anim-up d-4" style="padding: 1.25cqw 1.45cqw;">
-                <h3 class="arch-title" style="font-size: 1.25cqw;">Contratos y NDA por escrito</h3>
-                <p class="arch-desc" style="font-size: 0.96cqw;">
-                  Acuerdo de confidencialidad previo y contrato con alcance definido.
-                </p>
-              </article>
-
-              <article class="arch-block anim-up d-5" style="padding: 1.25cqw 1.45cqw;">
-                <h3 class="arch-title" style="font-size: 1.25cqw;">Facturación electrónica (CFDI)</h3>
-                <p class="arch-desc" style="font-size: 0.96cqw;">
-                  Comprobantes fiscales formales emitidos por cada pago y etapa.
-                </p>
-              </article>
-
-              <article class="arch-block anim-up d-6" style="padding: 1.25cqw 1.45cqw;">
-                <h3 class="arch-title" style="font-size: 1.25cqw;">Accesos mínimos y eliminación</h3>
-                <p class="arch-desc" style="font-size: 0.96cqw;">
-                  Credenciales revocables al cierre y borrado programado de registros.
-                </p>
-              </article>
-            </div>
-          </div>
-
-          <!-- Columna Derecha: Escudo Hexagonal de Gobernanza -->
-          <div class="col-span-5 anim-up d-3 flex items-center justify-center">
-            <svg viewBox="0 0 420 355" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <polygon points="210,12 392,94 392,260 210,342 28,260 28,94"
-                       fill="#151E27"
-                       stroke="#B57834"
-                       stroke-width="1.6"/>
-              <polygon points="210,24 380,101 380,253 210,330 40,253 40,101"
-                       stroke="rgba(181, 120, 52, 0.24)"
-                       stroke-width="1"/>
-
-              <text x="210" y="76" text-anchor="middle" fill="#B57834" font-family="Montserrat, sans-serif" font-size="10" font-weight="600" letter-spacing="2.2">CICLO DE CONTROL</text>
-
-              <path id="govSpine" d="M 78 175 L 342 175" stroke="#B57834" stroke-opacity="0.55" stroke-width="1.6" stroke-dasharray="4 4"/>
-              <circle r="3.5" fill="#D69B66">
-                <animateMotion dur="3.2s" repeatCount="indefinite">
-                  <mpath href="#govSpine"/>
-                </animateMotion>
-              </circle>
-
-              <!-- Nodo 1: Propone -->
-              <g class="gov-step-1">
-                <circle cx="78" cy="175" r="22" fill="#1D2834" stroke="#B57834" stroke-width="1.5"/>
-                <polygon points="78,164 89,183 67,183" fill="#B57834"/>
-                <text x="78" y="216" text-anchor="middle" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="11" font-weight="600">Propone</text>
-              </g>
-
-              <!-- Nodo 2: Valida -->
-              <g class="gov-step-2">
-                <circle cx="166" cy="175" r="22" fill="#1D2834" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="1.5"/>
-                <polygon points="166,163 178,175 166,187 154,175" stroke="#FFFFFF" stroke-width="1.5"/>
-                <text x="166" y="216" text-anchor="middle" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="11" font-weight="600">Valida</text>
-              </g>
-
-              <!-- Nodo 3: Aprueba -->
-              <g class="gov-step-3">
-                <circle cx="254" cy="175" r="22" fill="#1D2834" stroke="#D69B66" stroke-width="1.8"/>
-                <path d="M246 175L252 181L263 169" stroke="#D69B66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                <text x="254" y="216" text-anchor="middle" fill="#D69B66" font-family="Montserrat, sans-serif" font-size="11" font-weight="700">Aprueba</text>
-              </g>
-
-              <!-- Nodo 4: Registra -->
-              <g class="gov-step-4">
-                <circle cx="342" cy="175" r="22" fill="#1D2834" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="1.5"/>
-                <rect x="333" y="164" width="18" height="22" rx="1.5" stroke="#FFFFFF" stroke-width="1.4"/>
-                <line x1="337" y1="170" x2="347" y2="170" stroke="#D69B66" stroke-width="1.4"/>
-                <line x1="337" y1="175" x2="347" y2="175" stroke="#CBD5E1" stroke-width="1.4"/>
-                <line x1="337" y1="180" x2="344" y2="180" stroke="#CBD5E1" stroke-width="1.4"/>
-                <text x="342" y="216" text-anchor="middle" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="11" font-weight="600">Registra</text>
-              </g>
-
-              <text x="210" y="278" text-anchor="middle" fill="#94A3B8" font-family="Montserrat, sans-serif" font-size="9.5" font-weight="600" letter-spacing="1.6">GOBERNANZA Y AUDITORÍA TOTAL</text>
-            </svg>
-          </div>
-        </div>
-      </section>
-
-      <!-- =========================================================
-           ESCENA 4 (6.5s) — NUESTRO ESTÁNDAR (GRID 2x3 AMPLIO Y LIMPIO)
-      ========================================================= -->
-      <section class="scene" data-scene="3">
-        <div class="w-full flex flex-col justify-center">
-          <!-- Encabezado sin líneas ni números -->
-          <div style="margin-bottom: 1.75cqw;">
-            <span class="eyebrow-clean anim-up d-1" style="margin-bottom: 0.65cqw;">
-              NUESTRO ESTÁNDAR
-            </span>
-            <div class="grid grid-cols-12 items-end" style="gap: 2.5cqw;">
-              <h2 class="h2-editorial col-span-6 anim-up d-2">
-                Rigor técnico y certeza comercial en cada entrega
+              <h2 class="headline-hero reveal-item stagger-2 mb-5">
+                Arquitectura aislada e infraestructura dedicada
               </h2>
-              <p class="subtitle-editorial col-span-6 anim-up d-3" style="font-size: 1.06cqw;">
-                Un estándar operativo pensado para direcciones que exigen previsibilidad, orden y transparencia.
+
+              <p class="lead-copy reveal-item stagger-3 mb-7">
+                Sin plataformas compartidas ni cuellos de botella. Sus procesos operan en entornos privados diseñados para continuidad crítica.
               </p>
+
+              <div class="reveal-item stagger-4 flex flex-col gap-3.5 w-full">
+                <div class="arch-pillar py-3.5 px-5">
+                  <div class="pillar-title text-base sm:text-lg mb-1">Instancia dedicada sin vecinos</div>
+                  <div class="pillar-text text-sm sm:text-base">Recursos computacionales exclusivos y red aislada para su empresa.</div>
+                </div>
+                <div class="arch-pillar py-3.5 px-5">
+                  <div class="pillar-title text-base sm:text-lg mb-1">Disponibilidad y latencia predecible</div>
+                  <div class="pillar-text text-sm sm:text-base">Operación continua 24/7 con respaldo automático y alertas tempranas.</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Columna Derecha: Stack Arquitectónico Animado de 3 Capas -->
+            <div class="lg:col-span-6 reveal-item stagger-3 flex items-center justify-center">
+              <svg viewBox="0 0 600 385" class="w-full h-auto max-w-[620px]" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Contenedor del Perímetro Aislado -->
+                <rect x="16" y="12" width="568" height="360" rx="6" fill="#151E27" stroke="rgba(181, 120, 52, 0.42)" stroke-width="1.3"/>
+                <rect x="24" y="20" width="552" height="344" rx="3" stroke="rgba(226, 220, 211, 0.07)" stroke-width="1" stroke-dasharray="5 5"/>
+
+                <!-- Barra Superior de Estado -->
+                <g transform="translate(40, 34)">
+                  <circle cx="8" cy="10" r="4" fill="#D69B66">
+                    <animate attributeName="opacity" values="0.35;1;0.35" dur="2s" repeatCount="indefinite"/>
+                  </circle>
+                  <text x="22" y="14" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="11" font-weight="700" letter-spacing="1.2">NODO DEDICADO AB · ENTORNO PRIVADO</text>
+
+                  <rect x="394" y="-2" width="126" height="22" rx="11" fill="rgba(164, 102, 35, 0.18)" stroke="rgba(214, 155, 102, 0.45)" stroke-width="1"/>
+                  <text x="457" y="12.5" text-anchor="middle" fill="#D69B66" font-family="Montserrat, sans-serif" font-size="9" font-weight="700" letter-spacing="0.8">99.95% UPTIME</text>
+                </g>
+
+                <!-- Conectores Verticales Cifrados entre Capas -->
+                <path id="tierFlowDown" d="M 190 132 L 190 318" stroke="#B57834" stroke-opacity="0.45" stroke-width="1.6" stroke-dasharray="4 4"/>
+                <path id="tierFlowUp" d="M 410 318 L 410 132" stroke="#94A3B8" stroke-opacity="0.45" stroke-width="1.6" stroke-dasharray="4 4"/>
+
+                <circle r="3.8" fill="#D69B66">
+                  <animateMotion dur="2.2s" repeatCount="indefinite"><mpath href="#tierFlowDown"/></animateMotion>
+                </circle>
+                <circle r="3.5" fill="#FFFFFF">
+                  <animateMotion dur="2.4s" begin="0.7s" repeatCount="indefinite"><mpath href="#tierFlowUp"/></animateMotion>
+                </circle>
+
+                <!-- CAPA 1: Orquestación Privada -->
+                <g class="svg-interactive-node" transform="translate(40, 74)">
+                  <rect width="520" height="76" rx="4" fill="#1D2834" stroke="rgba(226, 220, 211, 0.16)" stroke-width="1.2"/>
+                  <rect x="0" y="0" width="3.5" height="76" fill="#B57834"/>
+                  <text x="20" y="26" fill="#B57834" font-family="Montserrat, sans-serif" font-size="9.5" font-weight="700" letter-spacing="1.4">CAPA DE EJECUCIÓN</text>
+                  <text x="20" y="48" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="14.5" font-weight="700">Orquestación Privada</text>
+                  <text x="20" y="65" fill="#CBD5E1" font-family="Inter, sans-serif" font-size="11">Flujos determinísticos aislados, colas de ejecución y reintentos controlados</text>
+                  <rect x="404" y="24" width="98" height="24" rx="2" fill="#151E27" stroke="rgba(181, 120, 52, 0.35)" stroke-width="1"/>
+                  <text x="453" y="39.5" text-anchor="middle" fill="#D69B66" font-family="Montserrat, sans-serif" font-size="9" font-weight="600">AISLADO</text>
+                </g>
+
+                <!-- CAPA 2: Motor Cognitivo con APIs Empresariales -->
+                <g class="svg-interactive-node" transform="translate(40, 172)">
+                  <rect width="520" height="76" rx="4" fill="#1D2834" stroke="rgba(214, 155, 102, 0.35)" stroke-width="1.3"/>
+                  <rect x="0" y="0" width="3.5" height="76" fill="#D69B66"/>
+                  <text x="20" y="26" fill="#D69B66" font-family="Montserrat, sans-serif" font-size="9.5" font-weight="700" letter-spacing="1.4">CAPA DE INTELIGENCIA</text>
+                  <text x="20" y="48" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="14.5" font-weight="700">Motor Cognitivo con APIs Empresariales</text>
+                  <text x="20" y="65" fill="#CBD5E1" font-family="Inter, sans-serif" font-size="11">Modelos privados bajo contrato · Sin entrenamiento público con su información</text>
+                  <rect x="404" y="24" width="98" height="24" rx="2" fill="#151E27" stroke="rgba(214, 155, 102, 0.45)" stroke-width="1"/>
+                  <text x="453" y="39.5" text-anchor="middle" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="9" font-weight="600">API PRIVADA</text>
+                </g>
+
+                <!-- CAPA 3: Persistencia y Datos Aislados -->
+                <g class="svg-interactive-node" transform="translate(40, 270)">
+                  <rect width="520" height="76" rx="4" fill="#1D2834" stroke="rgba(226, 220, 211, 0.16)" stroke-width="1.2"/>
+                  <rect x="0" y="0" width="3.5" height="76" fill="#B57834"/>
+                  <text x="20" y="26" fill="#B57834" font-family="Montserrat, sans-serif" font-size="9.5" font-weight="700" letter-spacing="1.4">CAPA DE RESGUARDO</text>
+                  <text x="20" y="48" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="14.5" font-weight="700">Persistencia y Datos Aislados</text>
+                  <text x="20" y="65" fill="#CBD5E1" font-family="Inter, sans-serif" font-size="11">Cifrado TLS 1.3 / AES-256 · Permisos mínimos revocables · Bitácora auditable</text>
+                  <rect x="404" y="24" width="98" height="24" rx="2" fill="#151E27" stroke="rgba(181, 120, 52, 0.35)" stroke-width="1"/>
+                  <text x="453" y="39.5" text-anchor="middle" fill="#D69B66" font-family="Montserrat, sans-serif" font-size="9" font-weight="600">CIFRADO</text>
+                </g>
+              </svg>
             </div>
           </div>
+        </section>
 
-          <!-- Cuadrícula Arquitectónica 2 Columnas x 3 Filas (Sin números ni puntos decorativos) -->
-          <div class="grid grid-cols-2" style="gap: 1.3cqw 2.4cqw;">
-            <!-- Bloque 1 -->
-            <article class="arch-block anim-up d-1">
-              <h3 class="arch-title">Diagnóstico previo a precio fijo</h3>
-              <p class="arch-desc">
-                Hoja de ruta ejecutiva en 48 a 72 h antes de construir cualquier integración.
-              </p>
-            </article>
+        <!-- =======================================================
+             ESCENA 3 (6.5s) — GOBERNANZA Y CUMPLIMIENTO
+        ======================================================= -->
+        <section class="scene" data-scene="2">
+          <div class="w-full grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-12">
+            <!-- Columna Izquierda: Narrativa -->
+            <div class="lg:col-span-6 flex flex-col items-start">
+              <span class="eyebrow-editorial reveal-item stagger-1 mb-3">
+                GOBERNANZA Y CUMPLIMIENTO
+              </span>
 
-            <!-- Bloque 2 -->
-            <article class="arch-block anim-up d-2">
-              <h3 class="arch-title">Proceso asíncrono y ejecutivo</h3>
-              <p class="arch-desc">
-                Avances semanales en video corto y una sola sesión estratégica de entrega.
-              </p>
-            </article>
+              <h2 class="headline-hero reveal-item stagger-2 mb-5">
+                Sus datos protegidos bajo contrato y rigor normativo
+              </h2>
 
-            <!-- Bloque 3 -->
-            <article class="arch-block anim-up d-3">
-              <h3 class="arch-title">Contrato y propiedad clara</h3>
-              <p class="arch-desc">
-                Alcance documentado por escrito y entrega íntegra de sus flujos al concluir.
+              <p class="lead-copy reveal-item stagger-3 mb-7">
+                La IA propone dentro de reglas estrictas; sus datos jamás entrenan modelos públicos y usted conserva el control total.
               </p>
-            </article>
 
-            <!-- Bloque 4 -->
-            <article class="arch-block anim-up d-4">
-              <h3 class="arch-title">Facturación fiscal en cada etapa</h3>
-              <p class="arch-desc">
-                Respaldo contable y comprobantes fiscales emitidos por cada pago realizado.
-              </p>
-            </article>
+              <div class="reveal-item stagger-4 flex flex-col gap-3.5 w-full">
+                <div class="arch-pillar py-3.5 px-5">
+                  <div class="pillar-title text-base sm:text-lg mb-1">Certeza contractual y fiscal</div>
+                  <div class="pillar-text text-sm sm:text-base">Contrato de alcance definido, acuerdo NDA y facturación electrónica (CFDI).</div>
+                </div>
+                <div class="arch-pillar py-3.5 px-5">
+                  <div class="pillar-title text-base sm:text-lg mb-1">Aprobación ejecutiva y trazabilidad</div>
+                  <div class="pillar-text text-sm sm:text-base">Cada acción relevante pasa por validación humana y queda registrada.</div>
+                </div>
+              </div>
+            </div>
 
-            <!-- Bloque 5 -->
-            <article class="arch-block anim-up d-5">
-              <h3 class="arch-title">Retención mínima de datos</h3>
-              <p class="arch-desc">
-                Eliminación programada de registros temporales y retiro de accesos al cierre.
-              </p>
-            </article>
+            <!-- Columna Derecha: Perímetro Geométrico con Barrido Radar + Pipeline 4 Nodos -->
+            <div class="lg:col-span-6 reveal-item stagger-3 flex items-center justify-center">
+              <svg viewBox="0 0 480 385" class="w-full h-auto max-w-[540px]" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="radarConeGrad" x1="240" y1="145" x2="365" y2="95" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#D69B66" stop-opacity="0.32"/>
+                    <stop offset="100%" stop-color="#B57834" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
 
-            <!-- Bloque 6 -->
-            <article class="arch-block anim-up d-6">
-              <h3 class="arch-title">Monitoreo operativo continuo</h3>
-              <p class="arch-desc">
-                Supervisión silenciosa en producción para prevenir y corregir incidencias.
-              </p>
-            </article>
+                <!-- Hexágono Exterior de Perímetro -->
+                <polygon points="240,10 456,82 456,245 240,316 24,245 24,82"
+                         fill="#151E27"
+                         stroke="#B57834"
+                         stroke-width="1.5"/>
+                <polygon points="240,22 444,90 444,237 240,304 36,237 36,90"
+                         stroke="rgba(226, 220, 211, 0.08)"
+                         stroke-width="1"/>
+
+                <!-- Anillo Radar y Barrido Rotatorio -->
+                <circle cx="240" cy="145" r="96" stroke="rgba(181, 120, 52, 0.2)" stroke-width="1" stroke-dasharray="3 4"/>
+                <g class="radar-sweep">
+                  <path d="M 240 145 L 336 145 A 96 96 0 0 0 308 77 Z" fill="url(#radarConeGrad)"/>
+                  <line x1="240" y1="145" x2="336" y2="145" stroke="#D69B66" stroke-width="1.3" stroke-opacity="0.7"/>
+                </g>
+
+                <text x="240" y="64" text-anchor="middle" fill="#B57834" font-family="Montserrat, sans-serif" font-size="9.5" font-weight="700" letter-spacing="2">PERÍMETRO DE VALIDACIÓN ACTIVO</text>
+
+                <!-- Línea de Pipeline de 4 Nodos -->
+                <path id="govFlowLine" d="M 84 145 L 396 145" stroke="#B57834" stroke-opacity="0.55" stroke-width="1.6" stroke-dasharray="4 4"/>
+                <circle r="3.8" fill="#D69B66">
+                  <animateMotion dur="3.4s" repeatCount="indefinite"><mpath href="#govFlowLine"/></animateMotion>
+                </circle>
+
+                <!-- Nodo 1: API Privada -->
+                <g class="gov-node-1 svg-interactive-node">
+                  <circle cx="84" cy="145" r="24" fill="#1D2834" stroke="#B57834" stroke-width="1.5"/>
+                  <polygon points="84,134 95,153 73,153" fill="#B57834"/>
+                  <text x="84" y="186" text-anchor="middle" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="10" font-weight="600">API Privada</text>
+                </g>
+
+                <!-- Nodo 2: Reglas Estrictas -->
+                <g class="gov-node-2 svg-interactive-node">
+                  <circle cx="188" cy="145" r="24" fill="#1D2834" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="1.5"/>
+                  <polygon points="188,133 200,145 188,157 176,145" stroke="#FFFFFF" stroke-width="1.5"/>
+                  <text x="188" y="186" text-anchor="middle" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="10" font-weight="600">Reglas Estrictas</text>
+                </g>
+
+                <!-- Nodo 3: Supervisión Humana -->
+                <g class="gov-node-3 svg-interactive-node">
+                  <circle cx="292" cy="145" r="24" fill="#1D2834" stroke="#D69B66" stroke-width="1.8"/>
+                  <path d="M284 145L290 151L301 139" stroke="#D69B66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <text x="292" y="186" text-anchor="middle" fill="#D69B66" font-family="Montserrat, sans-serif" font-size="10" font-weight="700">Supervisión</text>
+                </g>
+
+                <!-- Nodo 4: Purga Programada -->
+                <g class="gov-node-4 svg-interactive-node">
+                  <circle cx="396" cy="145" r="24" fill="#1D2834" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="1.5"/>
+                  <rect x="387" y="134" width="18" height="22" rx="2" stroke="#FFFFFF" stroke-width="1.4"/>
+                  <line x1="391" y1="140" x2="401" y2="140" stroke="#D69B66" stroke-width="1.4"/>
+                  <line x1="391" y1="145" x2="401" y2="145" stroke="#CBD5E1" stroke-width="1.4"/>
+                  <line x1="391" y1="150" x2="398" y2="150" stroke="#CBD5E1" stroke-width="1.4"/>
+                  <text x="396" y="186" text-anchor="middle" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="10" font-weight="600">Purga Segura</text>
+                </g>
+
+                <!-- Panel Inferior de Certeza Legal y Fiscal -->
+                <g transform="translate(24, 330)">
+                  <rect x="0" y="0" width="144" height="42" rx="3" fill="#151E27" stroke="rgba(181, 120, 52, 0.4)" stroke-width="1.1"/>
+                  <rect x="0" y="0" width="2.5" height="42" fill="#B57834"/>
+                  <text x="14" y="18" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="9.5" font-weight="700">Contrato &amp; NDA</text>
+                  <text x="14" y="32" fill="#94A3B8" font-family="Inter, sans-serif" font-size="8.5">Alcance y propiedad</text>
+
+                  <rect x="154" y="0" width="144" height="42" rx="3" fill="#151E27" stroke="rgba(181, 120, 52, 0.4)" stroke-width="1.1"/>
+                  <rect x="154" y="0" width="2.5" height="42" fill="#D69B66"/>
+                  <text x="168" y="18" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="9.5" font-weight="700">Factura CFDI</text>
+                  <text x="168" y="32" fill="#94A3B8" font-family="Inter, sans-serif" font-size="8.5">Respaldo fiscal total</text>
+
+                  <rect x="308" y="0" width="148" height="42" rx="3" fill="#151E27" stroke="rgba(181, 120, 52, 0.4)" stroke-width="1.1"/>
+                  <rect x="308" y="0" width="2.5" height="42" fill="#B57834"/>
+                  <text x="322" y="18" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-size="9.5" font-weight="700">Cero Entrenamiento</text>
+                  <text x="322" y="32" fill="#94A3B8" font-family="Inter, sans-serif" font-size="8.5">Datos 100% privados</text>
+                </g>
+              </svg>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+
+        <!-- =======================================================
+             ESCENA 4 (7.0s) — NUESTRO ESTÁNDAR (GRID 3x2 ARQUITECTÓNICO)
+        ======================================================= -->
+        <section class="scene" data-scene="3">
+          <div class="w-full flex flex-col justify-center">
+            <!-- Encabezado editorial limpio (sin números ni guiones) -->
+            <div class="mb-7 lg:mb-9">
+              <span class="eyebrow-editorial reveal-item stagger-1 mb-2.5">
+                NUESTRO ESTÁNDAR
+              </span>
+              <div class="grid grid-cols-1 lg:grid-cols-12 items-end gap-4 lg:gap-8">
+                <h2 class="headline-section lg:col-span-6 reveal-item stagger-2">
+                  Rigor técnico y certeza comercial en cada entrega
+                </h2>
+                <p class="lead-copy lg:col-span-6 reveal-item stagger-3">
+                  Un estándar operativo pensado para direcciones que exigen previsibilidad, orden y transparencia.
+                </p>
+              </div>
+            </div>
+
+            <!-- Cuadrícula Arquitectónica 3x2 Espaciosa (Sin números ni cajas cerradas) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-7">
+              <article class="arch-pillar reveal-item stagger-1">
+                <h3 class="pillar-title">Diagnóstico previo a precio fijo</h3>
+                <p class="pillar-text">
+                  Hoja de ruta ejecutiva en 48 a 72 horas antes de construir cualquier integración.
+                </p>
+              </article>
+
+              <article class="arch-pillar reveal-item stagger-2">
+                <h3 class="pillar-title">Proceso asíncrono y ejecutivo</h3>
+                <p class="pillar-text">
+                  Avances semanales en video corto; una sola sesión estratégica de entrega.
+                </p>
+              </article>
+
+              <article class="arch-pillar reveal-item stagger-3">
+                <h3 class="pillar-title">Contrato formal y propiedad íntegra</h3>
+                <p class="pillar-text">
+                  Alcance documentado por escrito, acuerdo de confidencialidad y entrega total de sus flujos.
+                </p>
+              </article>
+
+              <article class="arch-pillar reveal-item stagger-4">
+                <h3 class="pillar-title">Facturación fiscal en cada etapa</h3>
+                <p class="pillar-text">
+                  Comprobantes fiscales (CFDI) emitidos por cada pago con respaldo contable completo.
+                </p>
+              </article>
+
+              <article class="arch-pillar reveal-item stagger-5">
+                <h3 class="pillar-title">Retención mínima y accesos revocables</h3>
+                <p class="pillar-text">
+                  Credenciales delegadas con permisos mínimos y eliminación programada al concluir.
+                </p>
+              </article>
+
+              <article class="arch-pillar reveal-item stagger-6">
+                <h3 class="pillar-title">Monitoreo operativo continuo</h3>
+                <p class="pillar-text">
+                  Supervisión silenciosa en producción para anticipar y corregir cualquier incidencia.
+                </p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- =======================================================
+             ESCENA 5 (6.0s) — CIERRE EJECUTIVO
+        ======================================================= -->
+        <section class="scene" data-scene="4">
+          <div class="w-full flex flex-col items-center justify-center text-center py-4">
+            <!-- Monograma AB con anillos radar concéntricos -->
+            <div class="reveal-item stagger-1 relative flex items-center justify-center mb-5" style="width: 140px; height: 110px;">
+              <svg class="absolute inset-0 w-full h-full overflow-visible" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <circle cx="200" cy="200" r="130" stroke="#B57834" stroke-width="2" class="closing-ring-1"/>
+                <circle cx="200" cy="200" r="130" stroke="#D69B66" stroke-width="1.5" class="closing-ring-2"/>
+                <circle cx="200" cy="200" r="130" stroke="#A46623" stroke-width="1.5" class="closing-ring-3"/>
+              </svg>
+
+              <svg class="relative z-10 w-20 h-14" viewBox="0 0 140 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                  <linearGradient id="closingLogoGrad" x1="10" y1="84" x2="130" y2="14" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#A46623"/>
+                    <stop offset="52%" stop-color="#D69B66"/>
+                    <stop offset="100%" stop-color="#B57834"/>
+                  </linearGradient>
+                </defs>
+                <path d="M20 82L48 14H60L88 82H74L68 65H40L34 82H20ZM44 54H64L54 28L44 54Z" fill="#FFFFFF"/>
+                <path d="M84 14H112C124 14 132 21 132 31C132 39 127 44 120 46C129 48 135 55 135 64C135 75 126 82 112 82H84V14ZM97 42H110C116 42 120 38 120 33C120 28 116 24 110 24H97V42ZM97 71H111C118 71 122 67 122 61C122 55 118 51 111 51H97V71Z" fill="#FFFFFF" fill-opacity="0.94"/>
+                <path d="M8 86C28 60 54 62 72 36C86 16 105 10 124 16C106 18 93 27 81 45C63 72 34 68 8 86Z" fill="url(#closingLogoGrad)"/>
+              </svg>
+            </div>
+
+            <span class="eyebrow-editorial reveal-item stagger-2 mb-3">
+              AB AUTOMATIONS FOR BUSINESS
+            </span>
+
+            <h2 class="headline-hero reveal-item stagger-3 max-w-4xl mb-4">
+              Comprendemos su empresa antes de diseñar la arquitectura
+            </h2>
+
+            <p class="lead-copy reveal-item stagger-4 max-w-2xl mb-8">
+              Diagnóstico operativo en 60 segundos · Contrato formal · Facturación fiscal
+            </p>
+
+            <div class="reveal-item stagger-5">
+              <button id="auditCtaBtn" type="button" class="btn-cta-audit">
+                <span>SOLICITAR AUDITORÍA</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </div>
 
       <!-- =========================================================
-           ESCENA 5 (6.5s) — CIERRE EJECUTIVO
+           BARRA INFERIOR MINIMALISTA DE CAPÍTULOS (?embed=1)
       ========================================================= -->
-      <section class="scene" data-scene="4">
-        <div class="w-full flex flex-col items-center justify-center text-center">
-          <!-- Marco horizontal simétrico superior -->
-          <div class="anim-up d-1 flex items-center justify-center" style="gap: 1.2cqw; margin-bottom: 1.6cqw; width: 42cqw;">
-            <span style="flex: 1; height: 1px; background: linear-gradient(90deg, transparent, #B57834);"></span>
-            <span class="eyebrow-clean" style="letter-spacing: 0.24em;">AB AUTOMATIONS</span>
-            <span style="flex: 1; height: 1px; background: linear-gradient(270deg, transparent, #B57834);"></span>
+      <nav class="embed-chapter-bar" aria-label="Capítulos de la presentación">
+        <div class="embed-chapter-inner">
+          <div class="chapter-tabs-scroll" id="embedTabsGroup">
+            <button type="button" class="chapter-tab active" data-index="0">
+              01 Comprensión
+              <span class="chapter-progress-track"><span class="chapter-progress-fill"></span></span>
+            </button>
+            <button type="button" class="chapter-tab" data-index="1">
+              02 Infraestructura
+              <span class="chapter-progress-track"><span class="chapter-progress-fill"></span></span>
+            </button>
+            <button type="button" class="chapter-tab" data-index="2">
+              03 Datos y Contrato
+              <span class="chapter-progress-track"><span class="chapter-progress-fill"></span></span>
+            </button>
+            <button type="button" class="chapter-tab" data-index="3">
+              04 Nuestro Estándar
+              <span class="chapter-progress-track"><span class="chapter-progress-fill"></span></span>
+            </button>
+            <button type="button" class="chapter-tab" data-index="4">
+              05 Diagnóstico
+              <span class="chapter-progress-track"><span class="chapter-progress-fill"></span></span>
+            </button>
           </div>
 
-          <h2 class="h1-editorial anim-up d-2" style="max-width: 58cqw; margin-bottom: 1.15cqw;">
-            Comprendemos su empresa antes de diseñar la arquitectura
-          </h2>
-
-          <p class="subtitle-editorial anim-up d-3" style="max-width: 56cqw; margin-bottom: 2.1cqw;">
-            Diagnóstico operativo en 60 segundos · Contrato formal · Facturación CFDI
-          </p>
-
-          <div class="anim-up d-4" style="margin-bottom: 1.9cqw;">
-            <a href="https://abautomationsbusiness.com/" target="_blank" rel="noopener noreferrer" class="btn-audit-cta">
-              <span>SOLICITAR AUDITORÍA</span>
-              <span aria-hidden="true">→</span>
-            </a>
-          </div>
-
-          <!-- Marco horizontal simétrico inferior con dominio -->
-          <div class="anim-up d-5 flex items-center justify-center" style="gap: 1.2cqw; width: 42cqw;">
-            <span style="flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(181, 120, 52, 0.6));"></span>
-            <span style="font-family: 'Montserrat', sans-serif; font-weight: 500; font-size: 0.9cqw; letter-spacing: 0.16em; color: #94A3B8;">
-              abautomationsbusiness.com
-            </span>
-            <span style="flex: 1; height: 1px; background: linear-gradient(270deg, transparent, rgba(181, 120, 52, 0.6));"></span>
-          </div>
+          <button id="embedPlayToggle" type="button" class="embed-play-toggle" title="Pausar o reanudar" aria-label="Pausar o reanudar">
+            ❚❚
+          </button>
         </div>
-      </section>
+      </nav>
     </main>
 
     <!-- =========================================================
-         BARRA FLOTANTE DE CONTROLES (OCULTA EN ?embed=1 O GRABACIÓN)
+         BARRA DE CONTROLES SOLO PARA MODO STANDALONE
     ========================================================= -->
-    <nav class="control-bar" aria-label="Controles de reproducción y grabación">
-      <div class="flex items-center gap-1.5">
-        <button id="prevBtn" type="button" class="ctrl-btn" title="Escena anterior" aria-label="Escena anterior">
-          ←
-        </button>
-
-        <button id="playPauseBtn" type="button" class="ctrl-btn min-w-[100px]" title="Reproducir o pausar">
-          <span id="playPauseIcon">❚❚</span>
-          <span id="playPauseLabel">Pausar</span>
-        </button>
-
-        <button id="nextBtn" type="button" class="ctrl-btn" title="Siguiente escena" aria-label="Siguiente escena">
-          →
-        </button>
-
-        <button id="restartBtn" type="button" class="ctrl-btn" title="Reiniciar desde Escena 1">
-          ↺ Reiniciar
-        </button>
+    <div class="standalone-controls" role="region" aria-label="Controles de presentación">
+      <div class="flex items-center gap-2">
+        <button id="stdPrevBtn" type="button" class="std-btn" aria-label="Anterior">←</button>
+        <button id="stdPlayBtn" type="button" class="std-btn min-w-[96px]">❚❚ Pausar</button>
+        <button id="stdNextBtn" type="button" class="std-btn" aria-label="Siguiente">→</button>
+        <button id="stdRestartBtn" type="button" class="std-btn">↺ Reiniciar</button>
       </div>
 
-      <!-- Píldoras clicables 1–5 -->
-      <div class="flex flex-wrap items-center gap-1.5" id="scenePillsGroup">
-        <button type="button" class="scene-num-pill active" data-index="0">
-          1 · Comprensión
-          <span class="pill-mini-progress"></span>
-        </button>
-        <button type="button" class="scene-num-pill" data-index="1">
-          2 · Infraestructura
-          <span class="pill-mini-progress"></span>
-        </button>
-        <button type="button" class="scene-num-pill" data-index="2">
-          3 · Datos y Cumplimiento
-          <span class="pill-mini-progress"></span>
-        </button>
-        <button type="button" class="scene-num-pill" data-index="3">
-          4 · Nuestro Estándar
-          <span class="pill-mini-progress"></span>
-        </button>
-        <button type="button" class="scene-num-pill" data-index="4">
-          5 · Cierre
-          <span class="pill-mini-progress"></span>
-        </button>
+      <div class="flex flex-wrap items-center gap-1.5" id="stdPillsGroup">
+        <button type="button" class="std-btn text-xs" data-index="0">01 Comprensión</button>
+        <button type="button" class="std-btn text-xs" data-index="1">02 Infraestructura</button>
+        <button type="button" class="std-btn text-xs" data-index="2">03 Datos y Contrato</button>
+        <button type="button" class="std-btn text-xs" data-index="3">04 Nuestro Estándar</button>
+        <button type="button" class="std-btn text-xs" data-index="4">05 Diagnóstico</button>
       </div>
 
-      <!-- Botón destacado de Modo Grabación 16:9 Limpio -->
       <button id="recordModeBtn" type="button" class="px-4 py-2 rounded-md bg-[#A46623] hover:bg-[#B57834] border border-[#D69B66]/45 text-white text-xs font-bold tracking-wide shadow-lg cursor-pointer transition flex items-center gap-2">
         <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
         <span>Modo Grabación (16:9 Limpio)</span>
       </button>
-    </nav>
+    </div>
   </div>
 
   <script>
     (function () {
-      // Detección de modo limpio para incrustar vía iframe (?embed=1 o ?clean=1)
       const params = new URLSearchParams(window.location.search);
       const isEmbedMode = params.get('embed') === '1' || params.get('clean') === '1';
 
@@ -1060,43 +1285,50 @@
         document.body.classList.add('embed-mode');
       }
 
-      // 5 escenas a 6.5s cada una (32.5s total)
+      // Duración de cada escena (32.5 segundos en total)
       const SCENES = [
-        { duration: 6500, counter: '01 / 05' },
-        { duration: 6500, counter: '02 / 05' },
-        { duration: 6500, counter: '03 / 05' },
-        { duration: 6500, counter: '04 / 05' },
-        { duration: 6500, counter: '05 / 05' }
+        { duration: 6500 },
+        { duration: 6500 },
+        { duration: 6500 },
+        { duration: 7000 },
+        { duration: 6000 }
       ];
 
-      const TOTAL_DURATION = SCENES.reduce((sum, item) => sum + item.duration, 0);
-
-      const stageContainer = document.getElementById('stageContainer');
+      const stageCanvas = document.getElementById('stageCanvas');
       const sceneElements = Array.from(document.querySelectorAll('.scene'));
-      const pillButtons = Array.from(document.querySelectorAll('.scene-num-pill'));
-      const pillMiniBars = Array.from(document.querySelectorAll('.pill-mini-progress'));
-      const sceneIndexText = document.getElementById('sceneIndexText');
-      const topProgressFill = document.getElementById('topProgressFill');
+      const embedTabs = Array.from(document.querySelectorAll('.chapter-tab'));
+      const embedFills = Array.from(document.querySelectorAll('.chapter-progress-fill'));
+      const embedPlayToggle = document.getElementById('embedPlayToggle');
 
-      const playPauseBtn = document.getElementById('playPauseBtn');
-      const playPauseIcon = document.getElementById('playPauseIcon');
-      const playPauseLabel = document.getElementById('playPauseLabel');
-      const prevBtn = document.getElementById('prevBtn');
-      const nextBtn = document.getElementById('nextBtn');
-      const restartBtn = document.getElementById('restartBtn');
+      const stdPrevBtn = document.getElementById('stdPrevBtn');
+      const stdPlayBtn = document.getElementById('stdPlayBtn');
+      const stdNextBtn = document.getElementById('stdNextBtn');
+      const stdRestartBtn = document.getElementById('stdRestartBtn');
+      const stdPills = Array.from(document.querySelectorAll('#stdPillsGroup button'));
       const recordModeBtn = document.getElementById('recordModeBtn');
+      const auditCtaBtn = document.getElementById('auditCtaBtn');
+      const liveStatusText = document.getElementById('liveStatusText');
 
       let activeIndex = 0;
       let elapsedInScene = 0;
       let isPlaying = true;
+      let isHoverPaused = false;
       let isRecordingMode = false;
       let recordingArmedAt = 0;
       let lastFrameTime = null;
 
-      function updatePlayButtonUI() {
-        if (!playPauseIcon || !playPauseLabel) return;
-        playPauseIcon.textContent = isPlaying ? '❚❚' : '▶';
-        playPauseLabel.textContent = isPlaying ? 'Pausar' : 'Reproducir';
+      function syncPlayButtonsUI() {
+        const running = isPlaying && !isHoverPaused;
+        if (embedPlayToggle) {
+          embedPlayToggle.textContent = isPlaying ? '❚❚' : '▶';
+          embedPlayToggle.setAttribute('aria-label', isPlaying ? 'Pausar presentación' : 'Reanudar presentación');
+        }
+        if (stdPlayBtn) {
+          stdPlayBtn.textContent = isPlaying ? '❚❚ Pausar' : '▶ Reproducir';
+        }
+        if (liveStatusText) {
+          liveStatusText.textContent = running ? 'FLUJO ACTIVO' : 'EN PAUSA';
+        }
       }
 
       function setActiveScene(index) {
@@ -1111,26 +1343,35 @@
           }
         });
 
-        pillButtons.forEach((btn, idx) => {
-          btn.classList.toggle('active', idx === activeIndex);
+        embedTabs.forEach((tab, idx) => {
+          tab.classList.toggle('active', idx === activeIndex);
           if (idx < activeIndex) {
-            pillMiniBars[idx].style.width = '100%';
+            embedFills[idx].style.width = '100%';
           } else {
-            pillMiniBars[idx].style.width = '0%';
+            embedFills[idx].style.width = '0%';
           }
         });
 
-        sceneIndexText.textContent = SCENES[activeIndex].counter;
+        stdPills.forEach((pill, idx) => {
+          if (idx === activeIndex) {
+            pill.style.borderColor = '#B57834';
+            pill.style.backgroundColor = 'rgba(181, 120, 52, 0.22)';
+          } else {
+            pill.style.borderColor = 'rgba(226, 220, 211, 0.15)';
+            pill.style.backgroundColor = '#1D2834';
+          }
+        });
       }
 
       function startRecordingMode() {
         isRecordingMode = true;
+        isHoverPaused = false;
         recordingArmedAt = performance.now();
         document.body.classList.add('recording-mode');
 
         setActiveScene(0);
         isPlaying = true;
-        updatePlayButtonUI();
+        syncPlayButtonsUI();
 
         if (document.documentElement.requestFullscreen) {
           document.documentElement.requestFullscreen().catch(() => {});
@@ -1152,79 +1393,130 @@
         const delta = now - lastFrameTime;
         lastFrameTime = now;
 
-        if (isPlaying) {
+        const shouldAdvance = isPlaying && (!isHoverPaused || isRecordingMode);
+
+        if (shouldAdvance) {
           elapsedInScene += delta;
           const currentDuration = SCENES[activeIndex].duration;
 
           if (elapsedInScene >= currentDuration) {
             const isLastScene = activeIndex === SCENES.length - 1;
 
-            // En modo grabación puntual se detiene al concluir la 5; en embed/normal hace bucle continuo
             if (isRecordingMode && !isEmbedMode && isLastScene) {
-              topProgressFill.style.width = '100%';
-              pillMiniBars[activeIndex].style.width = '100%';
+              embedFills[activeIndex].style.width = '100%';
               stopRecordingMode();
               isPlaying = false;
-              updatePlayButtonUI();
+              syncPlayButtonsUI();
             } else {
               setActiveScene((activeIndex + 1) % SCENES.length);
             }
           } else {
-            const sceneProgress = Math.min(100, (elapsedInScene / currentDuration) * 100);
-            if (pillMiniBars[activeIndex]) {
-              pillMiniBars[activeIndex].style.width = `${sceneProgress}%`;
+            const pct = Math.min(100, (elapsedInScene / currentDuration) * 100);
+            if (embedFills[activeIndex]) {
+              embedFills[activeIndex].style.width = `${pct}%`;
             }
-
-            const completedTimeBefore = SCENES
-              .slice(0, activeIndex)
-              .reduce((acc, s) => acc + s.duration, 0);
-            const globalProgress = Math.min(100, ((completedTimeBefore + elapsedInScene) / TOTAL_DURATION) * 100);
-            topProgressFill.style.width = `${globalProgress}%`;
           }
         }
 
         requestAnimationFrame(animationLoop);
       }
 
-      playPauseBtn.addEventListener('click', () => {
-        isPlaying = !isPlaying;
-        updatePlayButtonUI();
+      // Pausa suave al pasar el cursor para explorar diagramas
+      stageCanvas.addEventListener('mouseenter', () => {
+        if (isRecordingMode) return;
+        isHoverPaused = true;
+        syncPlayButtonsUI();
       });
 
-      prevBtn.addEventListener('click', () => {
-        setActiveScene(activeIndex - 1);
+      stageCanvas.addEventListener('mouseleave', () => {
+        if (isRecordingMode) return;
+        isHoverPaused = false;
+        syncPlayButtonsUI();
       });
 
-      nextBtn.addEventListener('click', () => {
-        setActiveScene(activeIndex + 1);
-      });
-
-      restartBtn.addEventListener('click', () => {
-        setActiveScene(0);
-        isPlaying = true;
-        updatePlayButtonUI();
-      });
-
-      pillButtons.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const idx = Number(btn.dataset.index);
+      // Navegación por capítulos en modo embed
+      embedTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const idx = Number(tab.dataset.index);
           setActiveScene(idx);
         });
       });
 
-      recordModeBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        startRecordingMode();
+      if (embedPlayToggle) {
+        embedPlayToggle.addEventListener('click', () => {
+          isPlaying = !isPlaying;
+          if (isPlaying) isHoverPaused = false;
+          syncPlayButtonsUI();
+        });
+      }
+
+      // Controles standalone
+      if (stdPrevBtn) stdPrevBtn.addEventListener('click', () => setActiveScene(activeIndex - 1));
+      if (stdNextBtn) stdNextBtn.addEventListener('click', () => setActiveScene(activeIndex + 1));
+      if (stdRestartBtn) {
+        stdRestartBtn.addEventListener('click', () => {
+          setActiveScene(0);
+          isPlaying = true;
+          syncPlayButtonsUI();
+        });
+      }
+      if (stdPlayBtn) {
+        stdPlayBtn.addEventListener('click', () => {
+          isPlaying = !isPlaying;
+          syncPlayButtonsUI();
+        });
+      }
+      stdPills.forEach((pill) => {
+        pill.addEventListener('click', () => setActiveScene(Number(pill.dataset.index)));
       });
 
+      if (recordModeBtn) {
+        recordModeBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          startRecordingMode();
+        });
+      }
+
+      // Acción del botón SOLICITAR AUDITORÍA (funciona en embed y en standalone)
+      if (auditCtaBtn) {
+        auditCtaBtn.addEventListener('click', () => {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: 'AB_SCROLL_TO_AUDIT' }, '*');
+            try {
+              const target = window.parent.document.querySelector('#perfil');
+              if (target) {
+                target.scrollIntoView({ behavior: 'smooth' });
+                return;
+              }
+            } catch (err) {}
+          }
+          const localTarget = document.querySelector('#perfil');
+          if (localTarget) {
+            localTarget.scrollIntoView({ behavior: 'smooth' });
+          } else {
+            window.top.location.href = 'https://abautomationsbusiness.com/#perfil';
+          }
+        });
+      }
+
+      // Escucha orden de inicio fresco desde la página padre al entrar en pantalla
+      window.addEventListener('message', (event) => {
+        if (event.data && event.data.type === 'AB_SHOWCASE_START') {
+          setActiveScene(0);
+          isPlaying = true;
+          isHoverPaused = false;
+          syncPlayButtonsUI();
+        }
+      });
+
+      // Atajos de teclado
       document.addEventListener('keydown', (e) => {
-        if (isEmbedMode) return;
         if (e.key === 'Escape' && isRecordingMode) {
           stopRecordingMode();
-        } else if (e.code === 'Space' && !isRecordingMode) {
+        } else if (e.code === 'Space' && !isRecordingMode && !isEmbedMode) {
           e.preventDefault();
           isPlaying = !isPlaying;
-          updatePlayButtonUI();
+          syncPlayButtonsUI();
         } else if (e.key === 'ArrowRight' && !isRecordingMode) {
           setActiveScene(activeIndex + 1);
         } else if (e.key === 'ArrowLeft' && !isRecordingMode) {
@@ -1232,14 +1524,14 @@
         }
       });
 
-      function handleScreenTapExit() {
+      function handleRecordingTapExit() {
         if (!isRecordingMode || isEmbedMode) return;
         if (performance.now() - recordingArmedAt < 350) return;
         stopRecordingMode();
       }
 
-      stageContainer.addEventListener('click', handleScreenTapExit);
-      stageContainer.addEventListener('touchstart', handleScreenTapExit, { passive: true });
+      stageCanvas.addEventListener('click', handleRecordingTapExit);
+      stageCanvas.addEventListener('touchstart', handleRecordingTapExit, { passive: true });
 
       document.addEventListener('fullscreenchange', () => {
         if (!document.fullscreenElement && isRecordingMode) {
@@ -1250,11 +1542,10 @@
 
       window.addEventListener('load', () => {
         setActiveScene(0);
-        updatePlayButtonUI();
+        syncPlayButtonsUI();
         requestAnimationFrame(animationLoop);
       });
     })();
   </script>
 </body>
 </html>
-```
