@@ -209,23 +209,46 @@ faOSxpc6abOGx8nVyO5lZjhLWJYz7+xFQcy3HJYZlnfA8Au70fx3leQ5kLm+SNg42ffIbFXg4m88dFji
   </div>
 </div></section>
 
-<section id="arquitectura" class="max-w-6xl mx-auto px-5 py-24 md:py-32 reveal">
-  <div class="max-w-2xl mb-10">
-    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-copper">Arquitectura y cumplimiento</p>
-    <h2 class="h text-4xl md:text-5xl mt-3">Infraestructura dedicada y certeza operativa</h2>
-    <p class="mt-4">Un recorrido ejecutivo por nuestra arquitectura aislada, el resguardo de sus datos y los estándares contractuales y fiscales que respaldan cada entrega.</p>
-  </div>
-
-  <div style="position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; border: 1px solid rgba(0, 0, 0, 0.1); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22); background: #1D2834;">
-    <iframe
-      src="/ab-videoweb.html?embed=1"
-      title="AB Automations — Arquitectura Operativa e Infraestructura Dedicada"
-      style="position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block;"
-      loading="lazy"
-      allowfullscreen>
-    </iframe>
-  </div>
+<section id="arquitectura" style="width: 100%; background-color: #1D2834; padding: 0; overflow: hidden;">
+  <iframe
+    id="abShowcaseFrame"
+    src="/ab-videoweb.html?embed=1"
+    title="AB Automations — Arquitectura Operativa e Infraestructura Dedicada"
+    style="width: 100%; height: clamp(680px, 84vh, 880px); border: 0; display: block; background-color: #1D2834;"
+    loading="lazy"
+    allowfullscreen>
+  </iframe>
 </section>
+
+<script>
+  (function () {
+    const frame = document.getElementById('abShowcaseFrame');
+    if (!frame) return;
+
+    // Reinicia la presentación desde la Escena 1 cuando el usuario entra a la sección
+    let started = false;
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting && !started && frame.contentWindow) {
+          started = true;
+          frame.contentWindow.postMessage({ type: 'AB_SHOWCASE_START' }, '*');
+        }
+      });
+    }, { threshold: 0.35 });
+    observer.observe(frame);
+
+    // Conecta el botón "SOLICITAR AUDITORÍA" del iframe con la sección #perfil
+    window.addEventListener('message', (event) => {
+      if (event.data && event.data.type === 'AB_SCROLL_TO_AUDIT') {
+        const auditSection = document.getElementById('perfil');
+        if (auditSection) {
+          auditSection.scrollIntoView({ behavior: 'smooth' });
+        }
+      }
+    });
+  })();
+</script>
+
 
 <section id="grados" class="max-w-6xl mx-auto px-5 py-24 md:py-32 reveal">
   <h2 class="h text-4xl md:text-5xl">Tres grados de automatización</h2>
