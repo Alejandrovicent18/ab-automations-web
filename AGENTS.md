@@ -8,6 +8,7 @@ Proyecto
 • En la raíz: wrangler.json y src/worker.js. Es un Worker de Cloudflare (no Pages).
 • El Worker recibe el formulario en /api/auditoria y lo reenvía a un webhook usando secretos de Cloudflare (env.*).
 • Cada push a main despliega automáticamente con npx wrangler deploy.
+• Portal de clientes en `/portal/`, con endpoints en el Worker y base de datos D1 (binding en `wrangler.json`). Las métricas se protegen con token: nunca lo imprimas ni lo hardcodees. No ejecutes comandos contra D1 remota (`wrangler d1 ... --remote`) sin preguntarme.
 
 Reglas de seguridad (obligatorias)
 
